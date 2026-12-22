@@ -677,7 +677,7 @@
   }
 
   $('#logo').textContent = C.brand;
-  document.title = `${C.brand} · Personalised Glass Keepsakes`;
+  document.title = `GLASSTORY · Personalised Glass Keepsakes`;
   $('#foot').innerHTML = `<b>${esc(C.brand)}</b> · ${esc(C.tagline)}<br>${esc(C.address || C.city)}<br> <a href="https://wa.me/${C.whatsapp}">WhatsApp +91 ${esc(C.whatsapp.slice(2, 7))} ${esc(C.whatsapp.slice(7))}</a>${C.email ? ` · <a href="mailto:${esc(C.email)}">${esc(C.email)}</a>` : ''} · <a href="https://instagram.com/${esc(C.instagram)}" target="_blank" rel="noopener">Instagram @${esc(C.instagram)}</a>`;
   setCart(cart);
   window.addEventListener('hashchange', route);
