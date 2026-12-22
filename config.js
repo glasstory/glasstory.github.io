@@ -33,6 +33,9 @@ window.CONFIG = {
   bigSizeNote: "A4 is our maximum card size. Need something bigger or toughened? See Printed Glass.",
   // Flat charge per cart line when the customer mixes parts of 2 or 3 designs
   mixFee: 2500,
+  // Original design made from the customer's own reference screenshot
+  refFee: 2500,
+  refNote: "Send us a screenshot of anything you like. We create an original Glasstory design inspired by its feel: layout, mood and colours. We don't copy anyone else's artwork, logos, characters, film posters or brand names, so your cards stay legally safe.",
   finishes: [
     { id: "clear", name: "Clear glass (standard)", price: 0 },
     { id: "backpaint", name: "Back-painted colour", price: 250 },

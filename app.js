@@ -1,5 +1,5 @@
 (function () {
-  const C = window.CONFIG, D = window.DESIGNS;
+  const C = window.CONFIG, D = [{ id: 'REF', name: 'Your own reference', theme: 'Your reference', video: 'made to match your custom design', ref: true }, ...window.DESIGNS];
   const $ = (s, r = document) => r.querySelector(s);
   const app = $('#app');
   const rs = n => '₹' + Math.round(n).toLocaleString('en-IN');
@@ -30,7 +30,7 @@
     const vd = C.volumeDiscounts.find(v => it.qty >= v.from);
     const disc = vd ? cards * vd.pct / 100 : 0;
     const addons = C.addons.reduce((s, a) => s + (it.addons?.[a.id] || 0) * a.price, 0);
-    const mix = it.mix?.length ? C.mixFee : 0;
+    const mix = it.design === 'REF' ? C.refFee : (it.mix?.length ? C.mixFee : 0);
     return { perCard, cards, disc, discPct: vd?.pct || 0, addons, mix, total: cards - disc + addons + mix };
   }
   const cartTotal = () => cart.reduce((s, it) => s + linePrice(it).total, 0);
@@ -44,7 +44,7 @@
         <div>
           <div class="kick">Personalised glass keepsakes · ${esc(C.city)}</div>
           <h1>Your squad's stories,<br>printed on glass.</h1>
-          <p class="lead">${esc(C.tagline)} A card for every groomsman, bridesmaid, cousin or teammate, with their own stories, photo and an optional QR video. 100 designs, or mix your favourites. Made to order.</p>
+          <p class="lead">${esc(C.tagline)} A card for every groomsman, bridesmaid, cousin or teammate, with their own stories, photo and an optional QR video. Over 100 designs, mix your favourites, or send us a screenshot of something you love. Made to order.</p>
           <a class="btn" href="#designs">Choose a design</a> &nbsp; <a class="btn ghost" href="#how">How it works</a>
           <p class="muted mt">From ${rs(C.basePrice)} per card · minimum ${C.minCards} cards</p>
         </div>
@@ -66,7 +66,7 @@
         <div><b>Glassmakers, not a print shop</b>From a Bangalore glass family in the trade since 1987. We cut, polish and print every piece in-house.</div>
         <div><b>One of a kind, every card</b>Their real stories, inside jokes and photo. Not a name dropped into a template.</div>
         <div><b>The card can talk</b>An optional QR opens a personal video, made in the same design as the card.</div>
-        <div><b>100 designs, or mix your own</b>Take the layout from one, the colours from another. Every design can be recoloured.</div>
+        <div><b>100+ designs, or your own idea</b>Mix parts of our designs, or send a screenshot you like and we create an original design inspired by it.</div>
         <div><b>Easy for planners</b>One coordinator per order. We collect every person's stories and photo through a simple form.</div>
         <div><b>Started as a real gift</b>It began as one groom's gift for his 17 groomsmen. Now we make them for yours.</div>
       </div>
@@ -83,7 +83,7 @@
     <section><div class="wrap">
       <h2>Popular designs</h2>
       <div class="grid">${feat.map(id => dcard(D.find(d => d.id === id))).join('')}</div>
-      <p class="mt"><a class="btn dark" href="#designs">See all 100 designs</a></p>
+      <p class="mt"><a class="btn dark" href="#designs">See all designs</a> <a class="btn ghost" href="#design-REF">Send us your reference</a></p>
     </div></section>
     <section><div class="wrap"><div class="band">
       <div><h2 style="color:#fff">Add a video they'll replay</h2><p>Each card can carry a QR that opens a personal video, made in the same design as the card.</p></div>
@@ -101,7 +101,7 @@
   function designs(tslug) {
     let theme = THEMES.find(t => slugify(t) === tslug) || 'All', term = '';
     app.innerHTML = `<div class="wrap"><section>
-      <h2>All 100 designs</h2><p class="muted">Every design works for anyone, in any content style, and can be recoloured to your wedding palette. Like parts of two or three designs? Open one and mix in the others.</p>
+      <h2>Over 100 designs</h2><p class="muted">Every design works for anyone, in any content style, and can be recoloured to your wedding palette. Like parts of two or three designs? Open one and mix in the others. Have something else in mind? Start with "Your own reference".</p>
       <div class="chips" id="chips"></div>
       <input class="search" id="q" placeholder="Search: cricket, royal, newspaper, neon…">
       <div class="grid mt" id="g"></div></section></div>`;
@@ -125,16 +125,17 @@
       { design: id, qty: C.minCards, size: C.sizes[0].id, qr: 'none', finish: 'clear', mix: [], parts: {}, changes: '', style: STYLES[0], lang: 'English', colours: '', addons: {}, notes: '' };
     it.mix = it.mix || []; it.parts = it.parts || {}; it.size = it.size || C.sizes[0].id; it.changes = it.changes || '';
     app.innerHTML = `<div class="wrap"><div class="cust">
-      <div class="preview"><img src="${img(id)}" alt="${esc(d.name)}"><p class="muted mt" style="font-size:14px">Sample shown with illustrative names and faces. Your cards carry your own photos and text.</p></div>
+      <div class="preview"><img src="${img(id)}" alt="${esc(d.name)}"><p class="muted mt" style="font-size:14px">${d.ref ? 'Your design is made from scratch, inspired by the screenshot you send us.' : 'Sample shown with illustrative names and faces. Your cards carry your own photos and text.'}</p></div>
       <form id="f">
-        <div class="kick">Design ${d.id} · ${esc(d.theme)}</div>
+        <div class="kick">${d.ref ? 'Custom design' : `Design ${d.id} · ${esc(d.theme)}`}</div>
         <h2>${esc(d.name)}</h2>
         <p class="muted">Matching QR video style: ${esc(d.video)}</p>
         <div class="field"><label>Number of cards</label>${stepper('qty', it.qty, C.minCards)}<div class="hint">Minimum ${C.minCards}. 20+ cards save 10%, 50+ save 15%. Want different designs for different people? Add each design to the cart separately.</div></div>
         ${C.sizes.length > 1 ? `<div class="field"><span class="flabel">Card size</span><div class="opts">
           ${C.sizes.map(z => `<label class="opt ${it.size === z.id ? 'on' : ''}"><input type="radio" name="size" value="${z.id}" ${it.size === z.id ? 'checked' : ''}>${esc(z.name)}<span class="price">${z.price ? '+ ' + rs(z.price) + ' / card' : 'included'}</span></label>`).join('')}
         </div><div class="hint">${esc(C.bigSizeNote)}</div></div>` : `<div class="field"><span class="flabel">Card size</span><div class="hint" style="margin:0">${esc(C.sizes[0].name)}. ${esc(C.bigSizeNote.replace('See Printed Glass.', ''))}<a href="#printed-glass">See Printed Glass</a>.</div><input type="hidden" name="size" value="${C.sizes[0].id}"></div>`}
-        <div class="field mixbox"><span class="flabel">Mix designs (optional)</span>
+        ${d.ref ? `<div class="field mixbox"><span class="flabel">How it works</span><div class="hint" style="margin:0">1. Place this order. 2. Send your screenshot on WhatsApp with your order number. 3. We send you an original design proof to approve. Custom design: + ${rs(C.refFee)}.<br><br><b>${esc(C.refNote)}</b></div></div>` : ''}
+        <div class="field mixbox" ${d.ref ? 'style="display:none"' : ''}><span class="flabel">Mix designs (optional)</span>
           <div class="hint" style="margin:0 0 10px">Like parts of 2 or 3 designs? Add their numbers and choose which part comes from which. Custom mix: + ${rs(C.mixFee)}.</div>
           <div class="mixin">
             <div><label>Design 2</label><input type="text" name="mix0" inputmode="numeric" maxlength="3" placeholder="e.g. 055" value="${esc(it.mix[0] || '')}"><img id="mx0" alt=""></div>
@@ -142,7 +143,7 @@
           </div>
           <div id="parts"></div>
         </div>
-        <div class="field"><label>What would you like done differently? (optional)</label><textarea name="changes" placeholder="e.g. use a bigger photo, swap the red for maroon, add our hashtag at the bottom">${esc(it.changes)}</textarea></div>
+        <div class="field"><label>${d.ref ? 'Describe your reference (what you like about it)' : 'What would you like done differently? (optional)'}</label><textarea name="changes" placeholder="${d.ref ? 'e.g. the vintage newspaper look, gold borders, big photo in the centre' : 'e.g. use a bigger photo, swap the red for maroon, add our hashtag at the bottom'}">${esc(it.changes)}</textarea></div>
         <div class="field"><span class="flabel">QR video (optional)</span><div class="opts">
           ${Object.keys(C.qr).map(k => `<label class="opt ${it.qr === k ? 'on' : ''}"><input type="radio" name="qr" value="${k}" ${it.qr === k ? 'checked' : ''}>${QRN[k]}<span class="price">${C.qr[k] ? '+ ' + rs(C.qr[k]) + ' / card' : 'included'}</span></label>`).join('')}
         </div><div class="hint">${esc(C.qrVoiceNote)}</div></div>
@@ -190,7 +191,7 @@
         <div class="row"><span>${it.qty} cards × ${rs(p.perCard)}</span><span>${rs(p.cards)}</span></div>
         ${p.disc ? `<div class="row"><span>Volume discount ${p.discPct}%</span><span>− ${rs(p.disc)}</span></div>` : ''}
         ${p.addons ? `<div class="row"><span>Add-ons</span><span>${rs(p.addons)}</span></div>` : ''}
-        ${p.mix ? `<div class="row"><span>Custom mix of ${[id, ...it.mix].join(' + ')}</span><span>${rs(p.mix)}</span></div>` : ''}
+        ${p.mix ? `<div class="row"><span>${d.ref ? 'Custom design from your reference' : 'Custom mix of ' + [id, ...it.mix].join(' + ')}</span><span>${rs(p.mix)}</span></div>` : ''}
         <div class="row big"><span>Total</span><span>${rs(p.total)}</span></div>
         <div class="row muted"><span>${C.advancePct}% advance to start</span><span>${rs(p.total * C.advancePct / 100)}</span></div>
         <div class="row muted"><span>${esc(C.gstNote)}</span><span></span></div>`;
@@ -212,7 +213,7 @@
   function itemSummary(it) {
     const fin = C.finishes.find(f => f.id === it.finish);
     const ad = C.addons.filter(a => it.addons?.[a.id]).map(a => `${it.addons[a.id]} × ${a.name}`);
-    const mix = it.mix?.length ? [`Mix of ${[it.design, ...it.mix].join(' + ')}: ` + PARTS.map(p => `${p} ${it.parts[p] || it.design}`).join(', ')] : [];
+    const mix = it.design === 'REF' ? ['Original design from your reference screenshot (sent on WhatsApp)'] : it.mix?.length ? [`Mix of ${[it.design, ...it.mix].join(' + ')}: ` + PARTS.map(p => `${p} ${it.parts[p] || it.design}`).join(', ')] : [];
     return [`${it.qty} cards`, sizeOf(it).name, QRN[it.qr], fin.name, ...mix, `${it.style} · ${it.lang}`, it.colours && `Colours: ${it.colours}`, ...ad, it.changes && `Do differently: ${it.changes}`, it.notes && `Notes: ${it.notes}`].filter(Boolean);
   }
 
@@ -296,6 +297,7 @@
     const wa = `https://wa.me/${C.whatsapp}?text=${encodeURIComponent(waText(o))}`;
     app.innerHTML = `<div class="wrap"><section style="max-width:760px">
       <div class="okbox">Order <b>${esc(o.id)}</b> is ready. Three quick steps to confirm it.</div>
+      ${o.items.some(x => x.design === 'REF') ? `<div class="stepbox"><h3>Send your reference screenshot</h3><p class="muted">Send the screenshot you like on WhatsApp with your order number. ${esc(C.refNote)}</p><p class="mt"><a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/${C.whatsapp}?text=${encodeURIComponent('Reference screenshot for order ' + o.id + ' (attached)')}">Send screenshot on WhatsApp</a></p></div>` : ''}
       <div class="stepbox"><h3>Your quote</h3><p class="muted">Your chosen designs, choices and full price, as a PDF to keep or share.</p><p class="mt"><a class="btn ghost" href="#quote-${esc(o.id)}">Download quote (PDF)</a></p></div>
       <div class="stepbox"><h3>1 · Send the order on WhatsApp</h3><p class="muted">This sends us your full order. Nothing is booked until we receive it.</p><p class="mt"><a class="btn wa" href="${wa}" target="_blank" rel="noopener">Send order on WhatsApp</a></p></div>
       <div class="stepbox"><h3>2 · Pay the ${C.advancePct}% advance: ${rs(o.advance)}</h3>
@@ -308,7 +310,7 @@
   function how() {
     app.innerHTML = `<div class="wrap"><section style="max-width:820px">
       <h2>How it works</h2>
-      <div class="stepbox"><h3>The card</h3><p>A personalised A4 glass card with polished edges, on a solid plywood stand. A4 is the maximum size. Pick any of our 100 designs, or mix parts of two or three. Each card carries a title, a photo, up to six short boxes and one main story, in the style you choose.</p><p class="mt"><b>${rs(C.basePrice)} per card</b>, minimum ${C.minCards}.</p></div>
+      <div class="stepbox"><h3>The card</h3><p>A personalised A4 glass card with polished edges, on a solid plywood stand. A4 is the maximum size. Pick from over 100 designs, mix parts of two or three, or send a screenshot and we make an original design from it. Each card carries a title, a photo, up to six short boxes and one main story, in the style you choose.</p><p class="mt"><b>${rs(C.basePrice)} per card</b>, minimum ${C.minCards}.</p></div>
       <div class="stepbox"><h3>Optional QR video</h3><p><b>QR Voice (+${rs(C.qr.voice)})</b>: a photo slideshow with your recorded voice message.<br><b>QR Mission (+${rs(C.qr.mission)})</b>: a scripted 30–45 second video with photos, clips and effects, behind a personal quiz, plus a private page where the whole group can watch every video. Every video is made in the same design as its card.<br><b>${esc(C.qrVoiceNote)}</b></p></div>
       <div class="stepbox"><h3>Content styles</h3><p>Roast &amp; Stories · Heartfelt · Memory Lane · Superlatives · Family &amp; Elders · or name the boxes yourself. Mix styles in one order if you like.</p></div>
       <div class="stepbox"><h3>Timeline</h3><p>About ${C.leadDays.none} days for cards, ${C.leadDays.voice} with QR Voice, ${C.leadDays.mission} with QR Mission, counted from the day all photos and stories reach us. Order at least five weeks before your event.</p></div>
@@ -333,6 +335,7 @@
       ['Can I change the text after seeing the proof?', 'Yes. 3 changes per card are free at proof stage. Each further change is ₹100. Changes after printing need a reprint at the full card price.'],
       ['When do you start?', `Once the ${C.advancePct}% advance is paid and all content is received. Late content moves the delivery date.`],
       ['Is my content private?', 'Videos sit behind an access code. We never post your content without written permission, and we delete raw files 60 days after delivery.'],
+      ['Can you make a design from my screenshot?', 'Yes. Choose "Your own reference" on the designs page, place the order, and send the screenshot on WhatsApp. ' + C.refNote],
       ['Is the card toughened?', 'No. Cards and invites are A4 at most, and glass that small cannot be toughened. Edges are polished smooth. For bigger or toughened pieces, see our Printed Glass range.'],
       ['Can I get a bigger card?', 'A4 is our maximum for cards and invites, so the stand stays sturdy. For anything larger, ask for a Printed Glass quote.'],
       ['Can I mix two designs?', `Yes. Open a design, add up to two more design numbers, and choose which part (layout, colours, fonts and so on) comes from which. A custom mix costs ${rs(C.mixFee)} extra.`],
@@ -433,7 +436,7 @@
               <table class="qt"><tr><td>${it.qty} cards × ${rs(p.perCard)}</td><td>${rs(p.cards)}</td></tr>
                 ${p.disc ? `<tr><td>Volume discount ${p.discPct}%</td><td>− ${rs(p.disc)}</td></tr>` : ''}
                 ${p.addons ? `<tr><td>Add-ons</td><td>${rs(p.addons)}</td></tr>` : ''}
-                ${p.mix ? `<tr><td>Custom mix</td><td>${rs(p.mix)}</td></tr>` : ''}
+                ${p.mix ? `<tr><td>${it.design === 'REF' ? 'Custom design from your reference' : 'Custom mix'}</td><td>${rs(p.mix)}</td></tr>` : ''}
                 <tr class="b"><td>Item total</td><td>${rs(p.total)}</td></tr></table></div></div>`; }).join('')}
         <table class="qt qsum"><tr class="b big"><td>Total</td><td>${rs(o.total)}</td></tr>
           <tr><td>Advance to book (${C.advancePct}%)</td><td>${rs(o.advance)}</td></tr>
