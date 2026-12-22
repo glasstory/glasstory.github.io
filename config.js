@@ -12,7 +12,7 @@ window.CONFIG = {
   // Advance is paid by UPI straight to this ID
   upiId: "sayyamgadiya@okhdfcbank",
   upiName: "Glasstory",
-  email: "sayyamgadiya@gmail.com",
+  email: "glasstory.blr@gmail.com",
   address: "#15/3, New Timberyard Layout, Mysore Road, Bangalore 560026",
   instagram: "glasstory.blr",
 
