@@ -138,9 +138,9 @@
         ${C.sizes.length > 1 ? `<div class="field"><span class="flabel">Card size</span><div class="opts">
           ${C.sizes.map(z => `<label class="opt ${it.size === z.id ? 'on' : ''}"><input type="radio" name="size" value="${z.id}" ${it.size === z.id ? 'checked' : ''}>${esc(z.name)}<span class="price">${z.price ? '+ ' + rs(z.price) + ' / card' : 'included'}</span></label>`).join('')}
         </div><div class="hint">${esc(C.bigSizeNote)}</div></div>` : `<div class="field"><span class="flabel">Card size</span><div class="hint" style="margin:0">${esc(C.sizes[0].name)}. ${esc(C.bigSizeNote.replace('See Printed Glass.', ''))}<a href="#printed-glass">See Printed Glass</a>.</div><input type="hidden" name="size" value="${C.sizes[0].id}"></div>`}
-        ${d.ref ? `<div class="field mixbox"><span class="flabel">How it works</span><div class="hint" style="margin:0">1. Place this order. 2. Send your screenshot on WhatsApp with your order number. 3. We send you an original design proof to approve. Custom design: + ${rs(C.refFee)}.<br><br><b>${esc(C.refNote)}</b></div></div>` : ''}
+        ${d.ref ? `<div class="field mixbox"><span class="flabel">How it works</span><div class="hint" style="margin:0">1. Place this order. 2. Send your screenshot on WhatsApp with your order number. 3. We send you an original design proof to approve. Custom design: + ${rs(C.refFee)} for this design (covers all its cards).<br><br><b>${esc(C.refNote)}</b></div></div>` : ''}
         <div class="field mixbox" ${d.ref ? 'style="display:none"' : ''}><span class="flabel">Mix designs (optional)</span>
-          <div class="hint" style="margin:0 0 10px">Like parts of 2 or 3 designs? Add their numbers and choose which part comes from which. Custom mix: + ${rs(C.mixFee)}.</div>
+          <div class="hint" style="margin:0 0 10px">Like parts of 2 or 3 designs? Add their numbers and choose which part comes from which. Custom mix: + ${rs(C.mixFee)} for this design (covers all its cards).</div>
           <div class="mixin">
             <div><label>Design 2</label><input type="text" name="mix0" inputmode="numeric" maxlength="3" placeholder="e.g. 055" value="${esc(it.mix[0] || '')}"><img id="mx0" alt=""></div>
             <div><label>Design 3</label><input type="text" name="mix1" inputmode="numeric" maxlength="3" placeholder="optional" value="${esc(it.mix[1] || '')}"><img id="mx1" alt=""></div>
@@ -334,7 +334,7 @@
   function corporate() {
     app.innerHTML = `<div class="wrap"><section style="max-width:820px">
       <div class="kick">For teams &amp; companies</div><h2>Recognition your team will actually keep</h2>
-      <p class="muted">Farewells, work anniversaries, team awards, offsites and client thank-yous. Company logo and colours included, GST invoice provided, delivery across India.</p>
+      <p class="muted">Farewells, work anniversaries, team awards, offsites and client thank-yous. Company logo and colours included, GST invoice on request, delivery across India.</p>
       <div class="stepbox"><h3>Designs that suit work</h3><p>Breaking News (006), Superhero League (013), Achievement Unlocked (025), Award Night (031), Share Certificate (042), Trophy Cabinet (095), Letterpress (096).</p></div>
       <div class="stepbox"><h3>Volume pricing</h3><p>20+ cards: 10% off · 50+ cards: 15% off, applied automatically in the cart.</p></div>
       <p class="mt"><a class="btn" href="#designs">Browse designs</a> &nbsp; <a class="btn ghost" href="https://wa.me/${C.whatsapp}?text=${encodeURIComponent('Hi, I want a quote for team keepsakes.')}" target="_blank" rel="noopener">Ask for a quote</a></p>
@@ -352,7 +352,7 @@
       ['Can you make a design from my screenshot?', 'Yes. Choose "Your own reference" on the designs page, place the order, and send the screenshot on WhatsApp. ' + C.refNote],
       ['Is the card toughened?', 'No. Cards and invites are A4 at most, and glass that small cannot be toughened. Edges are polished smooth. For bigger or toughened pieces, see our Printed Glass range.'],
       ['Can I get a bigger card?', 'A4 is our maximum for cards and invites, so the stand stays sturdy. For anything larger, ask for a Printed Glass quote.'],
-      ['Can I mix two designs?', `Yes. Open a design, add up to two more design numbers, and choose which part (layout, colours, fonts and so on) comes from which. A custom mix costs ${rs(C.mixFee)} extra.`],
+      ['Can I mix two designs?', `Yes. Open a design, add up to two more design numbers, and choose which part (layout, colours, fonts and so on) comes from which. A custom mix costs ${rs(C.mixFee)} per custom design, however many cards use it.`],
       ['What if a card breaks in transit?', 'Send an unboxing video within 24 hours and we reprint it free.'],
       ['Can I cancel?', 'The advance is refundable until proofs are sent. After that it is not.'],
       ['Consent', 'You confirm that everyone on the cards would be comfortable with their photos and stories being printed and shared privately. We may decline content that could hurt someone.']
