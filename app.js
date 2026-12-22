@@ -23,10 +23,12 @@
   function toast(t) { const e = $('#toast'); e.textContent = t; e.classList.add('show'); setTimeout(() => e.classList.remove('show'), 2200); }
 
   // ---------- pricing ----------
+  const tierText = () => C.priceTiers.slice().reverse().map((t, i, arr) => `${arr[i + 1] ? t.from + '–' + (arr[i + 1].from - 1) : t.from + '+'} card${t.from === 1 && arr[i + 1] && arr[i + 1].from === 2 ? '' : 's'}: ${rs(t.price)} each`).join(' · ');
   const cartQty = (skip) => cart.reduce((s, x, i) => s + (i === skip ? 0 : (+x.qty || 0)), 0);
   function linePrice(it, orderQty) {
     const fin = C.finishes.find(f => f.id === it.finish) || C.finishes[0];
-    const perCard = C.basePrice + (C.qr[it.qr] || 0) + fin.price + sizeOf(it).price;
+    const q = orderQty || it.qty, tier = C.priceTiers.find(t => q >= t.from) || C.priceTiers[C.priceTiers.length - 1];
+    const perCard = tier.price + (C.qr[it.qr] || 0) + fin.price + sizeOf(it).price;
     const cards = perCard * it.qty;
     const vd = C.volumeDiscounts.find(v => (orderQty || it.qty) >= v.from);
     const disc = vd ? cards * vd.pct / 100 : 0;
@@ -47,7 +49,7 @@
           <h1>Your squad's stories,<br>printed on glass.</h1>
           <p class="lead">${esc(C.tagline)} A card for every groomsman, bridesmaid, cousin or teammate, with their own stories, photo and an optional QR video. Over 100 designs, mix your favourites, or send us a screenshot of something you love. Made to order.</p>
           <a class="btn" href="#designs">Choose a design</a> &nbsp; <a class="btn ghost" href="#how">How it works</a>
-          <p class="muted mt">From ${rs(C.basePrice)} per card · minimum ${C.minCards} cards</p>
+          <p class="muted mt">${tierText()}</p>
         </div>
         <div class="stack"><img src="${img('006')}" alt=""><img src="${img('026')}" alt=""><img src="${img('066')}" alt=""></div>
       </div>
@@ -125,7 +127,7 @@
   function design(id, editIndex) {
     const d = D.find(x => x.id === id); if (!d) return notFound();
     const it = editIndex != null ? JSON.parse(JSON.stringify(cart[editIndex])) :
-      { design: id, qty: cart.length ? 1 : C.minCards, size: C.sizes[0].id, qr: 'none', finish: 'clear', mix: [], parts: {}, changes: '', style: STYLES[0], lang: 'English', colours: '', addons: {}, notes: '' };
+      { design: id, qty: 1, size: C.sizes[0].id, qr: 'none', finish: 'clear', mix: [], parts: {}, changes: '', style: STYLES[0], lang: 'English', colours: '', addons: {}, notes: '' };
     it.mix = it.mix || []; it.parts = it.parts || {}; it.size = it.size || C.sizes[0].id; it.changes = it.changes || '';
     app.innerHTML = `<div class="wrap"><div class="cust">
       <div class="preview"><img src="${img(id)}" alt="${esc(d.name)}">${SV.has(id) ? `<div class="svid"><div class="kick">Sample QR video for this design</div><video src="media/sv/${id}.mp4?v=2" controls playsinline preload="none" poster="${img(id)}"></video><p class="muted" style="font-size:13px">Sample with a demo narrator voice. Your real video uses your own photos and your own voice recording.</p></div>` : ''}<p class="muted mt" style="font-size:14px">${d.ref ? 'Your design is made from scratch, inspired by the screenshot you send us.' : 'Sample shown with illustrative names and faces. Your cards carry your own photos and text.'}</p></div>
@@ -134,7 +136,7 @@
         <h2>${esc(d.name)}</h2>
         <p class="muted">Matching QR video style: ${esc(d.video)}</p>
         <div class="field"><label>Who is this design for? (names)</label><input type="text" name="who" value="${esc(it.who || '')}" placeholder="e.g. Rohan, or Rohan &amp; Karan"><div class="hint">Helps us match each person's photos and stories to the right design.</div></div>
-        <div class="field"><label>Number of cards in this design</label>${stepper('qty', it.qty, 1)}<div class="hint">Minimum ${C.minCards} cards per order in total, across any mix of designs. Different design for each person? Add each design with its own number of cards. 20+ cards in the order save 10%, 50+ save 15%.</div></div>
+        <div class="field"><label>Number of cards in this design</label>${stepper('qty', it.qty, 1)}<div class="hint">Price per card depends on the total cards in your whole order: ${tierText()}. Different design for each person? Add each design with its own number of cards; they all count towards the total.</div></div>
         ${C.sizes.length > 1 ? `<div class="field"><span class="flabel">Card size</span><div class="opts">
           ${C.sizes.map(z => `<label class="opt ${it.size === z.id ? 'on' : ''}"><input type="radio" name="size" value="${z.id}" ${it.size === z.id ? 'checked' : ''}>${esc(z.name)}<span class="price">${z.price ? '+ ' + rs(z.price) + ' / card' : 'included'}</span></label>`).join('')}
         </div><div class="hint">${esc(C.bigSizeNote)}</div></div>` : `<div class="field"><span class="flabel">Card size</span><div class="hint" style="margin:0">${esc(C.sizes[0].name)}. ${esc(C.bigSizeNote.replace('See Printed Glass.', ''))}<a href="#printed-glass">See Printed Glass</a>.</div><input type="hidden" name="size" value="${C.sizes[0].id}"></div>`}
@@ -324,7 +326,7 @@
     app.innerHTML = `<div class="wrap"><section style="max-width:820px">
       <h2>How it works</h2>
       <img src="media/how.webp" alt="How Glasstory works" class="howanim"><p><a class="btn ghost" href="#videos">Watch 30 sample QR videos</a></p>
-      <div class="stepbox"><h3>The card</h3><p>A personalised A4 glass card with polished edges, on a solid plywood stand. A4 is the maximum size. Pick from over 100 designs, mix parts of two or three, or send a screenshot and we make an original design from it. Each card carries a title, a photo, up to six short boxes and one main story, in the style you choose.</p><p class="mt"><b>${rs(C.basePrice)} per card</b>, minimum ${C.minCards}.</p></div>
+      <div class="stepbox"><h3>The card</h3><p>A personalised A4 glass card with polished edges, on a solid plywood stand. A4 is the maximum size. Pick from over 100 designs, mix parts of two or three, or send a screenshot and we make an original design from it. Each card carries a title, a photo, up to six short boxes and one main story, in the style you choose.</p><p class="mt"><b>${tierText()}</b>. Order even a single card.</p></div>
       <div class="stepbox"><h3>Optional QR video</h3><p><b>QR Voice (+${rs(C.qr.voice)})</b>: a photo slideshow with your recorded voice message.<br><b>QR Mission (+${rs(C.qr.mission)})</b>: a scripted 30–45 second video with photos, clips and effects, behind a personal quiz, plus a private page where the whole group can watch every video. Every video is made in the same design as its card.<br><b>${esc(C.qrVoiceNote)}</b></p></div>
       <div class="stepbox"><h3>Content styles</h3><p>Roast &amp; Stories · Heartfelt · Memory Lane · Superlatives · Family &amp; Elders · or name the boxes yourself. Mix styles in one order if you like.</p></div>
       <div class="stepbox"><h3>Timeline</h3><p>About ${C.leadDays.none} days for cards, ${C.leadDays.voice} with QR Voice, ${C.leadDays.mission} with QR Mission, counted from the day all photos and stories reach us. Order at least five weeks before your event.</p></div>
@@ -336,7 +338,7 @@
       <div class="kick">For teams &amp; companies</div><h2>Recognition your team will actually keep</h2>
       <p class="muted">Farewells, work anniversaries, team awards, offsites and client thank-yous. Company logo and colours included, GST invoice on request, delivery across India.</p>
       <div class="stepbox"><h3>Designs that suit work</h3><p>Breaking News (006), Superhero League (013), Achievement Unlocked (025), Award Night (031), Share Certificate (042), Trophy Cabinet (095), Letterpress (096).</p></div>
-      <div class="stepbox"><h3>Volume pricing</h3><p>20+ cards: 10% off · 50+ cards: 15% off, applied automatically in the cart.</p></div>
+      <div class="stepbox"><h3>Set pricing</h3><p>${tierText()}. The price is set by the total cards in your order, across all designs, and applied automatically in the cart.</p></div>
       <p class="mt"><a class="btn" href="#designs">Browse designs</a> &nbsp; <a class="btn ghost" href="https://wa.me/${C.whatsapp}?text=${encodeURIComponent('Hi, I want a quote for team keepsakes.')}" target="_blank" rel="noopener">Ask for a quote</a></p>
     </section></div>`;
   }

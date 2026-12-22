@@ -23,8 +23,10 @@ window.CONFIG = {
   // The orders page is at  yoursite/#admin  . Its PIN is set inside the Apps Script, not here.
 
   // Prices in rupees (per card unless noted)
-  minCards: 8,
-  basePrice: 1199,
+  minCards: 1,
+  // Price per card depends on the total number of cards in the order
+  priceTiers: [ { from: 8, price: 1200 }, { from: 4, price: 1600 }, { from: 1, price: 2000 } ],
+  basePrice: 1200,
   qr: { none: 0, voice: 800, mission: 3800 },
   qrVoiceNote: "QR Voice and QR Mission are made only with a voice recording you send us. We don't record or create the voice, so without your recording we can't make the video.",
   // Cards and invites are A4 maximum (not toughened). Bigger or toughened = Printed Glass page.
@@ -39,9 +41,7 @@ window.CONFIG = {
   refNote: "Send us a screenshot of anything you like. We create an original Glasstory design inspired by its feel: layout, mood and colours. We don't copy anyone else's artwork, logos, characters, film posters or brand names, so your cards stay legally safe.",
   finishes: [
     { id: "clear", name: "Clear glass (standard)", price: 0 },
-    { id: "backpaint", name: "Back-painted colour", price: 250 },
-    { id: "frosted", name: "Frosted with clear photo window", price: 300 },
-    { id: "mirror", name: "Mirror dossier", price: 350 },
+    { id: "backpaint", name: "Back-painted colour", price: 100 },
     { id: "metallic", name: "Metallic accents", price: 150 }
   ],
   addons: [
@@ -50,7 +50,7 @@ window.CONFIG = {
     { id: "tag", name: "Mini glass tag with QR", price: 399, unit: "tag" },
     { id: "sleeve", name: "\"Top Secret\" gift sleeve", price: 49, unit: "sleeve" }
   ],
-  volumeDiscounts: [ { from: 50, pct: 15 }, { from: 20, pct: 10 } ],
+  volumeDiscounts: [],
   advancePct: 50,
   // Calendar days needed from complete content to delivery
   leadDays: { none: 14, voice: 21, mission: 28 },
