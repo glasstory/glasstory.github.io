@@ -23,17 +23,18 @@
   function toast(t) { const e = $('#toast'); e.textContent = t; e.classList.add('show'); setTimeout(() => e.classList.remove('show'), 2200); }
 
   // ---------- pricing ----------
-  function linePrice(it) {
+  const cartQty = (skip) => cart.reduce((s, x, i) => s + (i === skip ? 0 : (+x.qty || 0)), 0);
+  function linePrice(it, orderQty) {
     const fin = C.finishes.find(f => f.id === it.finish) || C.finishes[0];
     const perCard = C.basePrice + (C.qr[it.qr] || 0) + fin.price + sizeOf(it).price;
     const cards = perCard * it.qty;
-    const vd = C.volumeDiscounts.find(v => it.qty >= v.from);
+    const vd = C.volumeDiscounts.find(v => (orderQty || it.qty) >= v.from);
     const disc = vd ? cards * vd.pct / 100 : 0;
     const addons = C.addons.reduce((s, a) => s + (it.addons?.[a.id] || 0) * a.price, 0);
     const mix = it.design === 'REF' ? C.refFee : (it.mix?.length ? C.mixFee : 0);
     return { perCard, cards, disc, discPct: vd?.pct || 0, addons, mix, total: cards - disc + addons + mix };
   }
-  const cartTotal = () => cart.reduce((s, it) => s + linePrice(it).total, 0);
+  const cartTotal = () => { const q = cartQty(); return cart.reduce((s, it) => s + linePrice(it, q).total, 0); };
 
   // ---------- views ----------
   function home() {
@@ -124,7 +125,7 @@
   function design(id, editIndex) {
     const d = D.find(x => x.id === id); if (!d) return notFound();
     const it = editIndex != null ? JSON.parse(JSON.stringify(cart[editIndex])) :
-      { design: id, qty: C.minCards, size: C.sizes[0].id, qr: 'none', finish: 'clear', mix: [], parts: {}, changes: '', style: STYLES[0], lang: 'English', colours: '', addons: {}, notes: '' };
+      { design: id, qty: cart.length ? 1 : C.minCards, size: C.sizes[0].id, qr: 'none', finish: 'clear', mix: [], parts: {}, changes: '', style: STYLES[0], lang: 'English', colours: '', addons: {}, notes: '' };
     it.mix = it.mix || []; it.parts = it.parts || {}; it.size = it.size || C.sizes[0].id; it.changes = it.changes || '';
     app.innerHTML = `<div class="wrap"><div class="cust">
       <div class="preview"><img src="${img(id)}" alt="${esc(d.name)}">${SV.has(id) ? `<div class="svid"><div class="kick">Sample QR video for this design</div><video src="media/sv/${id}.mp4" controls playsinline preload="none" poster="${img(id)}"></video><p class="muted" style="font-size:13px">Sample only. Your real video uses your own photos and your own voice recording.</p></div>` : ''}<p class="muted mt" style="font-size:14px">${d.ref ? 'Your design is made from scratch, inspired by the screenshot you send us.' : 'Sample shown with illustrative names and faces. Your cards carry your own photos and text.'}</p></div>
@@ -132,7 +133,8 @@
         <div class="kick">${d.ref ? 'Custom design' : `Design ${d.id} · ${esc(d.theme)}`}</div>
         <h2>${esc(d.name)}</h2>
         <p class="muted">Matching QR video style: ${esc(d.video)}</p>
-        <div class="field"><label>Number of cards</label>${stepper('qty', it.qty, C.minCards)}<div class="hint">Minimum ${C.minCards}. 20+ cards save 10%, 50+ save 15%. Want different designs for different people? Add each design to the cart separately.</div></div>
+        <div class="field"><label>Who is this design for? (names)</label><input type="text" name="who" value="${esc(it.who || '')}" placeholder="e.g. Rohan, or Rohan &amp; Karan"><div class="hint">Helps us match each person's photos and stories to the right design.</div></div>
+        <div class="field"><label>Number of cards in this design</label>${stepper('qty', it.qty, 1)}<div class="hint">Minimum ${C.minCards} cards per order in total, across any mix of designs. Different design for each person? Add each design with its own number of cards. 20+ cards in the order save 10%, 50+ save 15%.</div></div>
         ${C.sizes.length > 1 ? `<div class="field"><span class="flabel">Card size</span><div class="opts">
           ${C.sizes.map(z => `<label class="opt ${it.size === z.id ? 'on' : ''}"><input type="radio" name="size" value="${z.id}" ${it.size === z.id ? 'checked' : ''}>${esc(z.name)}<span class="price">${z.price ? '+ ' + rs(z.price) + ' / card' : 'included'}</span></label>`).join('')}
         </div><div class="hint">${esc(C.bigSizeNote)}</div></div>` : `<div class="field"><span class="flabel">Card size</span><div class="hint" style="margin:0">${esc(C.sizes[0].name)}. ${esc(C.bigSizeNote.replace('See Printed Glass.', ''))}<a href="#printed-glass">See Printed Glass</a>.</div><input type="hidden" name="size" value="${C.sizes[0].id}"></div>`}
@@ -165,16 +167,17 @@
       </form></div></div>`;
 
     const f = $('#f');
+    let lastPool = [id, ...it.mix].join(',');
     const read = () => {
       const fd = new FormData(f);
       const clamp = (n, m) => Math.max(m, parseInt(n || 0, 10) || 0);
-      it.qty = clamp(fd.get('qty'), C.minCards); it.qr = fd.get('qr'); it.finish = fd.get('finish'); it.size = fd.get('size');
+      it.qty = clamp(fd.get('qty'), 1); it.qr = fd.get('qr'); it.finish = fd.get('finish'); it.size = fd.get('size');
       const pad = v => { const n = parseInt(String(v || '').trim(), 10); return n >= 1 && n <= 100 ? String(n).padStart(3, '0') : null; };
       it.mix = [pad(fd.get('mix0')), pad(fd.get('mix1'))].filter(x => x && x !== id).filter((x, i, a) => a.indexOf(x) === i);
       const pool = [id, ...it.mix]; const parts = {};
-      PARTS.forEach(p => { const v = fd.get('part_' + p); parts[p] = pool.includes(v) ? v : (pool.includes(it.parts[p]) ? it.parts[p] : id); });
-      it.parts = it.mix.length ? parts : {}; it.changes = (fd.get('changes') || '').trim();
-      it.style = fd.get('style'); it.lang = fd.get('lang'); it.colours = fd.get('colours').trim(); it.notes = fd.get('notes').trim();
+      PARTS.forEach((p, k) => { const v = fd.get('part_' + p); parts[p] = lastPool === pool.join(',') ? (pool.includes(v) ? v : (pool.includes(it.parts[p]) ? it.parts[p] : id)) : pool[k % pool.length]; });
+      it.parts = it.mix.length ? parts : {}; lastPool = pool.join(','); it.changes = (fd.get('changes') || '').trim();
+      it.who = (fd.get('who') || '').trim(); it.style = fd.get('style'); it.lang = fd.get('lang'); it.colours = fd.get('colours').trim(); it.notes = fd.get('notes').trim();
       it.addons = {}; C.addons.forEach(a => { const v = clamp(fd.get('a_' + a.id), 0); if (v) it.addons[a.id] = v; });
     };
     let partsKey = '';
@@ -188,7 +191,7 @@
     const draw = () => {
       read(); drawParts();
       f.querySelectorAll('.opt').forEach(o => o.classList.toggle('on', o.querySelector('input').checked));
-      const p = linePrice(it);
+      const p = linePrice(it, cartQty(editIndex != null ? +editIndex : -1) + it.qty);
       $('#tot').innerHTML = `
         <div class="row"><span>${it.qty} cards × ${rs(p.perCard)}</span><span>${rs(p.cards)}</span></div>
         ${p.disc ? `<div class="row"><span>Volume discount ${p.discPct}%</span><span>− ${rs(p.disc)}</span></div>` : ''}
@@ -216,21 +219,21 @@
     const fin = C.finishes.find(f => f.id === it.finish);
     const ad = C.addons.filter(a => it.addons?.[a.id]).map(a => `${it.addons[a.id]} × ${a.name}`);
     const mix = it.design === 'REF' ? ['Original design from your reference screenshot (sent on WhatsApp)'] : it.mix?.length ? [`Mix of ${[it.design, ...it.mix].join(' + ')}: ` + PARTS.map(p => `${p} ${it.parts[p] || it.design}`).join(', ')] : [];
-    return [`${it.qty} cards`, sizeOf(it).name, QRN[it.qr], fin.name, ...mix, `${it.style} · ${it.lang}`, it.colours && `Colours: ${it.colours}`, ...ad, it.changes && `Do differently: ${it.changes}`, it.notes && `Notes: ${it.notes}`].filter(Boolean);
+    return [it.who && `For: ${it.who}`, `${it.qty} card${+it.qty === 1 ? '' : 's'}`, sizeOf(it).name, QRN[it.qr], fin.name, ...mix, `${it.style} · ${it.lang}`, it.colours && `Colours: ${it.colours}`, ...ad, it.changes && `Do differently: ${it.changes}`, it.notes && `Notes: ${it.notes}`].filter(Boolean);
   }
 
   function cartView() {
     if (!cart.length) { app.innerHTML = `<div class="wrap"><section><h2>Your cart is empty</h2><p class="muted">Pick a design to start.</p><p class="mt"><a class="btn" href="#designs">Browse designs</a></p></section></div>`; return; }
     const t = cartTotal();
     app.innerHTML = `<div class="wrap"><section><h2>Your cart</h2><div class="two"><div>
-      ${cart.map((it, i) => { const d = D.find(x => x.id === it.design), p = linePrice(it); return `
+      ${cart.map((it, i) => { const d = D.find(x => x.id === it.design), p = linePrice(it, cartQty()); return `
         <div class="citem"><img src="${img(it.design)}" alt=""><div><b>${d.id} · ${esc(d.name)}</b><ul>${itemSummary(it).map(s => `<li>${esc(s)}</li>`).join('')}</ul>
         <div class="mt" style="margin-top:8px"><button class="linkbtn" data-edit="${i}">Edit</button><button class="linkbtn" data-del="${i}">Remove</button></div></div><b>${rs(p.total)}</b></div>`; }).join('')}
       </div><div><div class="total">
         <div class="row big" style="border:0;margin:0;padding:0"><span>Total</span><span>${rs(t)}</span></div>
         <div class="row muted"><span>${C.advancePct}% advance</span><span>${rs(t * C.advancePct / 100)}</span></div>
         <div class="row muted"><span>${esc(C.gstNote)}</span><span></span></div>
-        <a class="btn block mt" href="#checkout">Checkout</a>
+        ${cartQty() < C.minCards ? `<div class="warn mt">${cartQty()} card${cartQty() === 1 ? '' : 's'} so far. The minimum order is ${C.minCards} cards in total. Add more people or designs to check out.</div><a class="btn ghost block mt" href="#designs">Add another design</a>` : `<a class="btn block mt" href="#checkout">Checkout</a><a class="btn ghost block mt" href="#designs">Add another design</a>`}
         <p class="muted mt" style="font-size:13px">${esc(C.freeDeliveryNote)}</p>
       </div></div></div></section></div>`;
     app.onclick = e => {
@@ -241,7 +244,7 @@
   }
 
   function checkout() {
-    if (!cart.length) return cartView();
+    if (!cart.length || cartQty() < C.minCards) return cartView();
     const t = cartTotal();
     const needQR = cart.some(i => i.qr === 'mission') ? 'mission' : cart.some(i => i.qr === 'voice') ? 'voice' : 'none';
     const lead = C.leadDays[needQR];
@@ -260,7 +263,7 @@
       <label class="check"><input type="checkbox" name="terms" required> I understand production starts once all content is received, 3 changes per card are free (₹100 after), and the ${C.advancePct}% advance books the slot. <a href="#faq">Terms</a></label>
       <button class="btn block mt" type="submit">Place order</button>
     </form><div><div class="total">
-      ${cart.map(it => { const d = D.find(x => x.id === it.design); return `<div class="row"><span>${d.id} · ${esc(d.name)} × ${it.qty}</span><span>${rs(linePrice(it).total)}</span></div>`; }).join('')}
+      ${cart.map(it => { const d = D.find(x => x.id === it.design); return `<div class="row"><span>${d.id} · ${esc(d.name)} × ${it.qty}</span><span>${rs(linePrice(it, cartQty()).total)}</span></div>`; }).join('')}
       <div class="row big"><span>Total</span><span>${rs(t)}</span></div>
       <div class="row muted"><span>Advance now (${C.advancePct}%)</span><span>${rs(t * C.advancePct / 100)}</span></div>
     </div><p class="muted mt" style="font-size:13px">Lead time for this order: about ${lead} days from the day all photos and stories reach us.</p></div></div></section></div>`;
@@ -287,7 +290,7 @@
     L.push(`New order ${o.id}`, `${c.name} · ${c.phone}${c.email ? ' · ' + c.email : ''}`, `Occasion: ${c.occasion}`, `Event: ${c.event} · Need by: ${c.needby}`, `Delivery: ${c.address}`);
     if (c.planner) L.push(`Planner: ${c.planner}`); if (c.gstin) L.push(`GSTIN: ${c.gstin}`);
     L.push('');
-    o.items.forEach((it, i) => { const d = D.find(x => x.id === it.design); L.push(`${i + 1}. Design ${d.id} ${d.name}: ${rs(linePrice(it).total)}`); itemSummary(it).forEach(s => L.push('   - ' + s)); });
+    o.items.forEach((it, i) => { const d = D.find(x => x.id === it.design); L.push(`${i + 1}. Design ${d.id} ${d.name}: ${rs(linePrice(it, o.items.reduce((s, x) => s + (+x.qty || 0), 0)).total)}`); itemSummary(it).forEach(s => L.push('   - ' + s)); });
     L.push('', `Total ${rs(o.total)} · Advance ${rs(o.advance)}`, `Check code: ${checkCode(o.id, o.total)}`, 'I will pay the advance by UPI and send the screenshot here.');
     return L.join('\n');
   }
@@ -439,7 +442,7 @@
         <div class="qcust"><div><span>For</span>${esc(c.name)}<br>${esc(c.phone)}${c.email ? '<br>' + esc(c.email) : ''}</div>
           <div><span>Occasion</span>${esc(c.occasion || '')}<br>Event ${esc(c.event || '–')}<br>Needed by ${esc(c.needby || '–')}</div>
           <div><span>Delivery</span>${esc(c.address || '')}${c.planner ? '<br>Planner: ' + esc(c.planner) : ''}${c.gstin ? '<br>GSTIN: ' + esc(c.gstin) : ''}</div></div>
-        ${o.items.map((it, i) => { const d = D.find(x => x.id === it.design), p = linePrice(it), all = [it.design, ...(it.mix || [])];
+        ${o.items.map((it, i) => { const d = D.find(x => x.id === it.design), p = linePrice(it, o.items.reduce((s, x) => s + (+x.qty || 0), 0)), all = [it.design, ...(it.mix || [])];
           return `<div class="qitem">
             <div class="qthumbs">${all.map(x => `<figure><img src="${img(x)}" alt=""><figcaption>${x}</figcaption></figure>`).join('')}</div>
             <div class="qbody"><h3>${i + 1}. ${d.id} · ${esc(d.name)}${it.mix?.length ? ' (custom mix)' : ''}</h3>
