@@ -423,7 +423,7 @@
         <button class="btn" id="pr">Save as PDF</button></div>
         <p class="muted" style="font-size:13px;margin:8px 0 0">On a phone: tap Save as PDF, then choose "Save as PDF" as the printer.</p></div>
       <div class="quote">
-        <div class="qhead"><div><div class="qbrand">${esc(C.brand)}</div><div class="muted">${esc(C.tagline)} · ${esc(C.city)}</div></div>
+        <div class="qhead"><div><img class="qlogo" src="media/logo-mark.png" alt=""><div class="qbrand" style="display:inline-block;vertical-align:middle">${esc(C.brand)}</div><div class="muted">${esc(C.tagline)} · ${esc(C.city)}</div></div>
           <div style="text-align:right"><div class="kick" style="margin:0">Quote</div><b>${esc(o.id)}</b><div class="muted">${dt.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</div></div></div>
         <div class="qcust"><div><span>For</span>${esc(c.name)}<br>${esc(c.phone)}${c.email ? '<br>' + esc(c.email) : ''}</div>
           <div><span>Occasion</span>${esc(c.occasion || '')}<br>Event ${esc(c.event || '–')}<br>Needed by ${esc(c.needby || '–')}</div>

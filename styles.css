@@ -10,13 +10,13 @@ h2{font-size:clamp(28px,4vw,40px);margin-bottom:12px}
 h3{font-size:22px}
 .wrap{max-width:1120px;margin:0 auto;padding:0 20px}
 .top{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 20px;background:rgba(242,246,245,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
-.logo{font-family:"DM Serif Display",Georgia,serif;font-size:26px;text-decoration:none}
+.logo{font-family:"DM Serif Display",Georgia,serif;font-size:26px;text-decoration:none;display:inline-flex;align-items:center;gap:10px;color:var(--ink)}.logomark{height:40px;width:auto}.qlogo{height:56px;margin-right:12px;vertical-align:middle}.homelogo{height:120px;margin-bottom:8px}
 .top nav{display:flex;gap:18px;align-items:center;font-size:14px;flex-wrap:wrap;justify-content:flex-end}
 .top nav a{text-decoration:none;color:var(--muted)}
 .top nav a:hover{color:var(--ink)}
 .cartlink{background:var(--ink);color:#fff!important;padding:7px 14px;border-radius:99px}
 .cartlink span{background:var(--accent);border-radius:99px;padding:0 7px;margin-left:4px;font-size:12px}
-@media(max-width:640px){.top nav a:not(.cartlink):nth-child(n+3){display:none}.top nav{gap:10px;font-size:13px;flex-wrap:nowrap}.top{padding:12px 14px}.cartlink{padding:6px 10px}.logo{font-size:22px}.grid{grid-template-columns:repeat(2,1fr);gap:12px}}
+@media(max-width:640px){.top nav a:not(.cartlink):nth-child(n+3){display:none}.top nav{gap:10px;font-size:13px;flex-wrap:nowrap}.top{padding:12px 14px}.cartlink{padding:6px 10px}.logo{font-size:22px}.logomark{height:32px}.grid{grid-template-columns:repeat(2,1fr);gap:12px}}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--accent);color:var(--accent-ink);border:0;border-radius:99px;padding:14px 26px;font:600 15px Inter,sans-serif;text-decoration:none;cursor:pointer}
 .btn:hover{filter:brightness(.95)}
 .btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
