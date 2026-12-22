@@ -18,6 +18,8 @@
   const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
   const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
   let cart = load('gs_cart', []);
+  if (!Array.isArray(cart)) cart = [];
+  cart = cart.filter(x => x && typeof x === 'object' && D.some(d => d.id === x.design) && parseInt(x.qty, 10) >= 1).map(x => ({ ...x, qty: Math.min(500, parseInt(x.qty, 10)), addons: x.addons || {}, mix: Array.isArray(x.mix) ? x.mix : [] }));
   const setCart = c => { cart = c; save('gs_cart', c); $('#cartcount').textContent = cart.length; };
 
   function toast(t) { const e = $('#toast'); e.textContent = t; e.classList.add('show'); setTimeout(() => e.classList.remove('show'), 2200); }
@@ -177,10 +179,12 @@
       </form></div></div>`;
 
     const f = $('#f');
+    f.addEventListener('change', e => { const q = e.target.closest('.qty'); if (q && e.target.tagName === 'INPUT') e.target.value = Math.min(500, Math.max(+e.target.dataset.min || 0, parseInt(e.target.value, 10) || 0)); });
+    f.querySelectorAll('textarea').forEach(t => t.maxLength = 500); f.querySelectorAll('input[type=text]').forEach(t => t.maxLength = 200);
     let lastPool = [id, ...it.mix].join(',');
     const read = () => {
       const fd = new FormData(f);
-      const clamp = (n, m) => Math.max(m, parseInt(n || 0, 10) || 0);
+      const clamp = (n, m) => Math.min(500, Math.max(m, parseInt(n || 0, 10) || 0));
       it.qty = clamp(fd.get('qty'), 1); it.qr = fd.get('qr'); it.finish = fd.get('finish'); it.size = fd.get('size');
       const pad = v => { const n = parseInt(String(v || '').trim(), 10); return n >= 1 && n <= 100 ? String(n).padStart(3, '0') : null; };
       it.mix = [pad(fd.get('mix0')), pad(fd.get('mix1'))].filter(x => x && x !== id).filter((x, i, a) => a.indexOf(x) === i);
@@ -282,16 +286,26 @@
     const co = $('#co');
     co.needby.onchange = () => {
       const days = Math.round((new Date(co.needby.value) - new Date()) / 864e5);
-      $('#lt').innerHTML = days < lead ? `<div class="warn">That's ${days} days away. This order needs about ${lead} days after we receive all content. Message us before ordering and we'll tell you if a rush slot is free.</div>` : '';
+      $('#lt').innerHTML = !co.needby.value ? '' : days < 0 ? `<div class="warn">That date has already passed. Please pick a future date.</div>` : days < lead ? `<div class="warn">That's ${days} day${days === 1 ? '' : 's'} away. This order needs about ${lead} days after we receive all content. Message us before ordering and we'll tell you if a rush slot is free.</div>` : '';
     };
+    let sent = false;
+    co.querySelectorAll('textarea').forEach(t => t.maxLength = 400); co.querySelectorAll('input[type=text]').forEach(t => t.maxLength = 120);
+    { const td = new Date(Date.now() + 19800000).toISOString().slice(0, 10); co.event.min = td; co.needby.min = td; }
     co.onsubmit = e => {
       e.preventDefault();
+      if (sent) return;
       const fd = Object.fromEntries(new FormData(co));
+      const ph = String(fd.phone || '').replace(/\D/g, '').replace(/^(91|0)(?=\d{10}$)/, '');
+      if (!/^[6-9]\d{9}$/.test(ph)) { toast('Please enter a valid 10-digit mobile number'); co.phone.focus(); return; }
+      fd.phone = ph;
+      if (!String(fd.name || '').trim() || !String(fd.address || '').trim()) { toast('Please fill in your name and address'); return; }
+      if (fd.needby && fd.event && fd.needby > fd.event) { toast('The date you need the gifts should be on or before the event date'); co.needby.focus(); return; }
+      sent = true;
       save('gs_cust', { name: fd.name, phone: fd.phone, email: fd.email, address: fd.address });
       const dt = new Date(), id = 'GS-' + dt.toISOString().slice(2, 10).replace(/-/g, '') + '-' + Math.random().toString(36).slice(2, 6).toUpperCase();
       const order = { id, at: dt.toISOString(), customer: fd, items: cart, total: Math.round(t), advance: Math.round(Math.round(t) * C.advancePct / 100) };
       order.check = checkCode(id, t); order.text = waText(order);
-      const orders = load('gs_orders', []); orders.push(order); save('gs_orders', orders);
+      let orders = load('gs_orders', []); if (!Array.isArray(orders)) orders = []; orders = orders.slice(-30); orders.push(order); save('gs_orders', orders);
       if (C.sheetWebhook) { try { fetch(C.sheetWebhook, { method: 'POST', mode: 'no-cors', body: JSON.stringify(order) }); } catch (err) {} }
       setCart([]); location.hash = '#done-' + id;
     };
@@ -309,7 +323,7 @@
   }
 
   function done(id) {
-    const o = load('gs_orders', []).find(x => x.id === id);
+    const _os = load('gs_orders', []); const o = (Array.isArray(_os) ? _os : []).find(x => x && x.id === id);
     if (!o) return notFound();
     const upi = `upi://pay?pa=${encodeURIComponent(C.upiId)}&pn=${encodeURIComponent(C.upiName)}&am=${o.advance}&cu=INR&tn=${encodeURIComponent(o.id)}`;
     const wa = `https://wa.me/${C.whatsapp}?text=${encodeURIComponent(waText(o))}`;
@@ -431,8 +445,9 @@
     f.addEventListener('input', draw); f.addEventListener('change', draw); draw();
     f.onsubmit = e => {
       e.preventDefault(); const v = Object.fromEntries(new FormData(f)); const a = area();
+      { const ph = String(v.phone || '').replace(/\D/g, '').replace(/^(91|0)(?=\d{10}$)/, ''); if (!/^[6-9]\d{9}$/.test(ph)) { toast('Please enter a valid 10-digit mobile number'); f.phone.focus(); return; } v.phone = ph; }
       const msg = [`Printed glass quote request`, `${v.name} · ${v.phone} · ${v.city}`, `For: ${v.use}`, `Size: ${v.w} × ${v.h} ${v.unit} · ${v.pcs} piece(s) · about ${(a.each * a.n).toFixed(2)} sq ft total`, `Glass: ${v.glass} · ${v.thick} · Toughened: ${v.tough}`, `Mounting: ${v.mount}`, `Artwork: ${v.art}`, v.notes && `Details: ${v.notes}`].filter(Boolean).join('\n');
-      if (C.sheetWebhook) { try { fetch(C.sheetWebhook, { method: 'POST', mode: 'no-cors', body: JSON.stringify({ id: 'QUOTE-' + Date.now(), type: 'printed-glass', request: v, text: msg }) }); } catch (err) {} }
+      if (C.sheetWebhook && f.dataset.sent !== msg) { f.dataset.sent = msg; try { fetch(C.sheetWebhook, { method: 'POST', mode: 'no-cors', body: JSON.stringify({ id: 'QUOTE-' + Date.now(), type: 'printed-glass', request: v, text: msg }) }); } catch (err) {} }
       const url = `https://wa.me/${C.whatsapp}?text=${encodeURIComponent(msg)}`;
       const box = document.createElement('div'); box.className = 'okbox mt';
       box.innerHTML = `Your request is ready. <a class="btn wa mt" style="display:flex" href="${url}" target="_blank" rel="noopener">Open WhatsApp to send it</a>`;
@@ -442,7 +457,7 @@
 
   // ---------- quote (printable PDF) ----------
   function findOrder(id) {
-    return load('gs_orders', []).find(x => x.id === id) || (() => { try { const o = JSON.parse(sessionStorage.getItem('gs_view')); return o && o.id === id ? o : null; } catch (e) { return null; } })();
+    return [].concat(load('gs_orders', []) || []).find(x => x && x.id === id) || (() => { try { const o = JSON.parse(sessionStorage.getItem('gs_view')); return o && o.id === id ? o : null; } catch (e) { return null; } })();
   }
   function quote(id) {
     const o = findOrder(id); if (!o) return notFound();

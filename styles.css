@@ -154,3 +154,5 @@ textarea{min-height:90px;resize:vertical}
 .pact{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.pact .chbox{width:100%}.pact textarea{width:100%;min-height:80px;margin:6px 0}
 .pup{display:grid;gap:8px;margin-top:12px}.pup input{width:100%}
 .pill.pw{background:#e3eefc;color:#24508a}.pill.pc{background:#fde6c8;color:#7a4300}.pill.pa{background:#d9f0e2;color:#1f7a4d}
+body{overflow-wrap:anywhere}
+.citem>div,.qitem,.olist li,.pcard p{min-width:0;overflow-wrap:anywhere;word-break:break-word}
