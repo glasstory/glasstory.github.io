@@ -143,3 +143,5 @@ textarea{min-height:90px;resize:vertical}
 .pill.s0{background:#fde6c8;color:#7a4300}.pill.s6{background:#d9f0e2;color:#1f7a4d}.pill.s7{background:#eee;color:#888}
 .qt td[colspan]{white-space:normal;text-align:left;font-size:12px;padding-top:8px}
 @media(max-width:640px){.qsum{max-width:none}}
+
+.dcard{position:relative}.vbadge{position:absolute;top:8px;left:8px;background:rgba(16,32,29,.85);color:#fff;font-size:12px;font-weight:600;padding:3px 8px;border-radius:99px;z-index:2}.svid{margin-top:16px}.svid video,.reel{width:100%;max-width:360px;border-radius:12px;background:#000;display:block;margin-top:8px}.howanim{width:100%;max-width:420px;border-radius:14px;display:block;margin:8px 0 18px}.vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:16px}.vcell video{width:100%;border-radius:10px;background:#000;aspect-ratio:9/16}.vcell a{display:block;margin-top:6px;text-decoration:none;color:var(--ink);font-size:14px}.vcell small{color:var(--muted)}

@@ -53,6 +53,7 @@
     </div>
     <section><div class="wrap">
       <h2>How it works</h2>
+      <img src="media/how.webp" alt="How Glasstory works: pick a design, send stories, add a QR voice video, get your glass card on a stand" class="howanim">
       <div class="steps">
         <div class="step"><b>1</b>Pick a design and personalise your order: number of cards, QR video, finish.</div>
         <div class="step"><b>2</b>Place the order and pay a ${C.advancePct}% advance by UPI.</div>
@@ -95,7 +96,8 @@
     </div></div></section>`;
   }
 
-  const dcard = d => `<a class="dcard" href="#design-${d.id}"><img loading="lazy" src="${img(d.id)}" alt="${esc(d.name)}"><div><b>${d.ref ? '' : d.id + ' · '}${esc(d.name)}</b><small>${esc(d.theme)}</small></div></a>`;
+  const SV = new Set(["001", "004", "008", "013", "056", "032", "071", "075", "079", "014", "017", "021", "092", "026", "065", "070", "090", "036", "049", "054", "059", "043", "050", "063", "020", "025", "082", "027", "035", "012"]);
+  const dcard = d => `<a class="dcard" href="#design-${d.id}">${SV.has(d.id) ? '<span class="vbadge">▶ Video</span>' : ''}<img loading="lazy" src="${img(d.id)}" alt="${esc(d.name)}"><div><b>${d.ref ? '' : d.id + ' · '}${esc(d.name)}</b><small>${esc(d.theme)}</small></div></a>`;
 
   const slugify = t => t.toLowerCase().replace(/&/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   function designs(tslug) {
@@ -125,7 +127,7 @@
       { design: id, qty: C.minCards, size: C.sizes[0].id, qr: 'none', finish: 'clear', mix: [], parts: {}, changes: '', style: STYLES[0], lang: 'English', colours: '', addons: {}, notes: '' };
     it.mix = it.mix || []; it.parts = it.parts || {}; it.size = it.size || C.sizes[0].id; it.changes = it.changes || '';
     app.innerHTML = `<div class="wrap"><div class="cust">
-      <div class="preview"><img src="${img(id)}" alt="${esc(d.name)}"><p class="muted mt" style="font-size:14px">${d.ref ? 'Your design is made from scratch, inspired by the screenshot you send us.' : 'Sample shown with illustrative names and faces. Your cards carry your own photos and text.'}</p></div>
+      <div class="preview"><img src="${img(id)}" alt="${esc(d.name)}">${SV.has(id) ? `<div class="svid"><div class="kick">Sample QR video for this design</div><video src="media/sv/${id}.mp4" controls playsinline preload="none" poster="${img(id)}"></video><p class="muted" style="font-size:13px">Sample only. Your real video uses your own photos and your own voice recording.</p></div>` : ''}<p class="muted mt" style="font-size:14px">${d.ref ? 'Your design is made from scratch, inspired by the screenshot you send us.' : 'Sample shown with illustrative names and faces. Your cards carry your own photos and text.'}</p></div>
       <form id="f">
         <div class="kick">${d.ref ? 'Custom design' : `Design ${d.id} · ${esc(d.theme)}`}</div>
         <h2>${esc(d.name)}</h2>
@@ -307,9 +309,18 @@
     try { const q = qrcode(0, 'M'); q.addData(upi); q.make(); $('#qr').innerHTML = q.createImgTag(5, 8, 'UPI QR'); } catch (e) { $('#qr').textContent = ''; }
   }
 
+  function videos() {
+    app.innerHTML = `<div class="wrap"><section>
+      <h2>Sample QR videos</h2><p class="muted">Every card can come with a QR code that opens a short video, made in the same design as the card. Here are 30 samples across our themes. Real videos use your own photos and <b>your own voice recording</b>.</p>
+      <video class="reel" src="media/sv/showreel.mp4" controls playsinline preload="none" poster="img/006.jpg"></video>
+      <div class="vgrid mt">${[...SV].map(id => { const d = D.find(x => x.id === id); return `<div class="vcell"><video src="media/sv/${id}.mp4" controls playsinline preload="none" poster="${img(id)}"></video><a href="#design-${id}"><b>${id} · ${esc(d.name)}</b></a><small>${esc(d.theme)}</small></div>`; }).join('')}</div>
+    </section></div>`;
+  }
+
   function how() {
     app.innerHTML = `<div class="wrap"><section style="max-width:820px">
       <h2>How it works</h2>
+      <img src="media/how.webp" alt="How Glasstory works" class="howanim"><p><a class="btn ghost" href="#videos">Watch 30 sample QR videos</a></p>
       <div class="stepbox"><h3>The card</h3><p>A personalised A4 glass card with polished edges, on a solid plywood stand. A4 is the maximum size. Pick from over 100 designs, mix parts of two or three, or send a screenshot and we make an original design from it. Each card carries a title, a photo, up to six short boxes and one main story, in the style you choose.</p><p class="mt"><b>${rs(C.basePrice)} per card</b>, minimum ${C.minCards}.</p></div>
       <div class="stepbox"><h3>Optional QR video</h3><p><b>QR Voice (+${rs(C.qr.voice)})</b>: a photo slideshow with your recorded voice message.<br><b>QR Mission (+${rs(C.qr.mission)})</b>: a scripted 30–45 second video with photos, clips and effects, behind a personal quiz, plus a private page where the whole group can watch every video. Every video is made in the same design as its card.<br><b>${esc(C.qrVoiceNote)}</b></p></div>
       <div class="stepbox"><h3>Content styles</h3><p>Roast &amp; Stories · Heartfelt · Memory Lane · Superlatives · Family &amp; Elders · or name the boxes yourself. Mix styles in one order if you like.</p></div>
@@ -524,6 +535,7 @@
     else if (h === 'checkout') checkout();
     else if (m('done-') != null) done(m('done-'));
     else if (h === 'how') how();
+    else if (h === 'videos') videos();
     else if (h === 'corporate') corporate();
     else if (h === 'faq') faq();
     else if (h === 'printed-glass') printed();
