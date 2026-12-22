@@ -13,7 +13,7 @@ window.CONFIG = {
   upiId: "sayyamgadiya@okhdfcbank",
   upiName: "Glasstory",
   email: "",   // add an email later if you want one shown
-  instagram: "glasstory.in",
+  instagram: "glasstory.blr",
 
   // Google Form where customers upload stories and photos after ordering
   contentFormUrl: "https://forms.gle/your-person-form",
