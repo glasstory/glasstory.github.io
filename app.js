@@ -98,12 +98,26 @@
   function liveName(doc, id, who) {
     const nm = (window.DNAME || {})[id]; if (!doc || !doc.body || !nm) return false;
     let first = '', last = '', nick = '';
-    const one = String(who || '').split(/[,;&\n]| and /i)[0].trim().slice(0, 28), q = one.match(/["“'‘]([^"”'’]{1,16})["”'’]/);
+    const one = String(who || '').split(/[,;&\n]| and /i)[0].trim().slice(0, 60), q = one.match(/["“'‘]([^"”'’]{1,16})["”'’]/);
     if (q) nick = q[1].trim(); const parts = one.replace(/["“'‘][^"”'’]*["”'’]/, ' ').replace(/[^\p{L}\p{M}.\- ]/gu, '').trim().split(/\s+/).filter(Boolean);
-    first = parts[0] || ''; last = parts.slice(1).join(' ');
+    first = (parts[0] || '').slice(0, 20); last = parts.slice(1).join(' ').slice(0, 22);
     const escR = x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), like = (src, t) => src === src.toUpperCase() && /[A-Z]/.test(src) ? t.toUpperCase() : src === src.toLowerCase() ? t.toLowerCase() : t;
     const re = new RegExp(`(^|[^A-Za-z])(${escR(nm[0])})((?:\\s+["“][^"”]*["”])?)${nm[1] ? `(\\s+${escR(nm[1])})?` : '()'}(?![A-Za-z])`, 'gi');
     const reNick = nm[2] ? new RegExp(`(["“])${escR(nm[2])}(["”])`, 'gi') : null;
+    const win = doc.defaultView, blockOf = n => { let e = n.parentElement; while (e && e !== doc.body && win.getComputedStyle(e).display.indexOf('inline') === 0) e = e.parentElement; return e; };
+    if (!doc._fit) { // remember how every name-carrying block looked with the sample name
+      doc._fit = []; doc._fitS = []; const pw0 = (doc.querySelector('.page') || doc.body).getBoundingClientRect().width; const w0 = doc.createTreeWalker(doc.body, NodeFilter.SHOW_TEXT); let t0;
+      while ((t0 = w0.nextNode())) { if (t0.parentNode.tagName === 'STYLE') continue; re.lastIndex = 0; if (!re.test(t0.nodeValue) && !(reNick && (reNick.lastIndex = 0, reNick.test(t0.nodeValue)))) continue;
+        const sv = t0.parentElement && t0.parentElement.closest('text'); if (sv) { if (!sv._f0) { sv._f0 = parseFloat(sv.getAttribute('font-size')) || parseFloat(win.getComputedStyle(sv).fontSize); try { sv._l0 = sv.getComputedTextLength(); } catch (x) { sv._l0 = 0; } doc._fitS.push(sv); } continue; }
+        const e = blockOf(t0); if (!e || e === doc.body || e._fit) continue; const b = e.getBoundingClientRect();
+        let lim = pw0 - Math.max(8, Math.min(b.left, 60));
+        doc.querySelectorAll('.page .a, .page .ph, .page img').forEach(o => { if (o === e || o.contains(e) || e.contains(o)) return; const q = o.getBoundingClientRect(); if (q.width && q.left >= b.right - 1 && q.top < b.bottom && q.bottom > b.top) lim = Math.min(lim, q.left - 4); });
+        const ext = x => { const g = doc.createRange(); g.selectNodeContents(x); return g.getBoundingClientRect(); }, t0r = ext(e); let lo = 34, hi = pw0 - 34, bw = pw0;
+        doc.querySelectorAll('.page .a').forEach(o => { if (o === e || e.contains(o)) return; const q = o.getBoundingClientRect(); if (q.width < bw - 1 && q.width >= t0r.width && q.left <= t0r.left + 1 && q.right >= t0r.right - 1 && q.top <= t0r.top + 2 && q.bottom >= t0r.bottom - 2) { bw = q.width; lo = q.left + q.width * .03; hi = q.right - q.width * .03; } });
+        e._ext = ext; e._lo = Math.min(lo, t0r.left); e._hi = Math.max(hi, t0r.right);
+        e._fit = { h: b.height, r: Math.max(b.right, lim), sw: Math.max(0, e.scrollWidth - e.clientWidth), els: [e, ...e.querySelectorAll('*')].map(x => [x, x.style.fontSize, parseFloat(win.getComputedStyle(x).fontSize)]) }; doc._fit.push(e); }
+      re.lastIndex = 0;
+    }
     const w = doc.createTreeWalker(doc.body, NodeFilter.SHOW_TEXT); let t;
     while ((t = w.nextNode())) {
       if (t.parentNode && t.parentNode.tagName === 'STYLE') continue;
@@ -114,6 +128,11 @@
       }
       if (t.nodeValue !== v) t.nodeValue = v;
     }
+    // shrink any block that grew: same number of lines as the sample, never past the card edge
+    const pw = (doc.querySelector('.page') || doc.body).getBoundingClientRect().width;
+    doc._fitS.forEach(sv => { sv.setAttribute('font-size', sv._f0); if (!sv._l0) return; let l = 0; try { l = sv.getComputedTextLength(); } catch (x) {} if (l > sv._l0 * 1.5) sv.setAttribute('font-size', (sv._f0 * sv._l0 * 1.5 / l).toFixed(2)); });
+    doc._fit.forEach(e => { const m = e._fit; m.els.forEach(x => { x[0].style.fontSize = x[1]; });
+      let k = 1; for (let i = 0; i < 60; i++) { const b = e.getBoundingClientRect(); const x = e._ext(e); if (b.height <= m.h + 1.5 && b.right <= m.r + .5 && x.left >= e._lo - .5 && x.right <= e._hi + .5 && e.scrollWidth - e.clientWidth <= m.sw + 1) break; k *= .95; if (k < .3) break; m.els.forEach(x => { x[0].style.fontSize = (x[2] * k).toFixed(2) + 'px'; }); } });
     return true;
   }
   function liveCard(box, id, onready) {
