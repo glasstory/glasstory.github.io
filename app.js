@@ -628,8 +628,13 @@
               <input type="file" accept="image/*" class="pfile"><input type="url" class="pvid" placeholder="…or QR video link (Drive / YouTube)">
               <button class="btn dark" data-up="1">${c ? 'Upload new version' : 'Upload proof'}</button></div>`}
           </div>`; }).join('')}
+        <p class="mt" style="text-align:right"><button class="linkbtn" id="delo" style="color:#b3261e">Delete this order (test or duplicate only)</button></p>
       </section></div>`;
       $('#cp').onclick = () => { navigator.clipboard?.writeText(link); toast('Link copied'); };
+      $('#delo').onclick = async () => {
+        if (prompt(`This removes order ${st.id} from the sheet, with all its proofs. Use it only for test or duplicate orders. Type DELETE to confirm.`) !== 'DELETE') return;
+        try { const r = await apiPost({ action: 'deleteOrder', pin, id: st.id }); if (!r.ok) throw r; toast('Order deleted'); location.hash = '#admin'; } catch (e) { toast('Could not delete. Try again.'); }
+      };
       app.onclick = async e => {
         if (!e.target.dataset.up) return; const box = e.target.closest('.pup'), card = +box.dataset.c;
         const f = box.querySelector('.pfile').files[0], vid = box.querySelector('.pvid').value.trim(), who = box.querySelector('.pwho').value.trim();
