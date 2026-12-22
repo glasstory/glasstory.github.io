@@ -292,7 +292,7 @@
           <div class="hint">Roast &amp; Stories is funny; Heartfelt is a thank-you; Family &amp; Elders is respectful. You write the words after ordering.</div></div>
         <div class="field"><label>Language</label><select name="lang">${['English', 'Hinglish', 'Hindi', 'Other'].map(s => `<option ${s === it.lang ? 'selected' : ''}>${s}</option>`).join('')}</select></div>
         <div class="field"><label>Colours</label><div class="hint" style="margin:0 0 8px">Tap a palette to see this design in those colours. Keep the original, or pick any of 30.</div>
-          <div class="swrow"><img id="swthumb" class="swthumb" src="${img(id)}" alt="Live colour preview"><div style="flex:1;min-width:0">
+          <div class="swrow"><div class="swthumb illwrap"><img id="swthumb" src="${img(id)}" alt="Live colour preview"><div class="live" id="live2"></div></div><div style="flex:1;min-width:0">
             <div class="swg"><span class="swl">Original</span><div class="sws"><button type="button" class="sw swo ${it.palette ? '' : 'on'}" data-p="0" title="Original colours" aria-label="Original colours">✓</button></div></div>
             ${palGroups(id).map(([name, list]) => `<div class="swg"><span class="swl">${name}</span><div class="sws">${list.map(n => `<button type="button" class="sw ${+it.palette === n ? 'on' : ''}" data-p="${n}" title="${esc(PAL[n - 1][0])}" aria-label="${esc(palLabel(n))}" style="background:linear-gradient(135deg,${PAL[n - 1][1]} 50%,${PAL[n - 1][2]} 50%)"></button>`).join('')}</div></div>`).join('')}
           </div></div>
@@ -313,10 +313,10 @@
     let palSeq = 0;
     const showPal = async n => { const my = ++palSeq; it.palette = n || '';
       f.querySelectorAll('.sw').forEach(b => b.classList.toggle('on', +b.dataset.p === (n || 0))); $('#swname').textContent = n ? palLabel(n) : 'Original colours';
-      if (d.ref) return; livePaint(liveDoc, id, n); const url = await recolour(id, n); if (my !== palSeq) return; const big = $('.cust .preview .illwrap img'); if (big) big.src = url; $('#swthumb').src = url; };
-    let liveDoc = null;
-    if (!d.ref) liveCard($('#live'), id, doc => { liveDoc = doc; liveName(doc, id, f.who.value); livePaint(doc, id, +it.palette || 0); });
-    f.who.addEventListener('input', () => liveName(liveDoc, id, f.who.value));
+      if (d.ref) return; liveDocs.forEach(x => livePaint(x, id, n)); const url = await recolour(id, n); if (my !== palSeq) return; const big = $('.cust .preview .illwrap img'); if (big) big.src = url; $('#swthumb').src = url; };
+    const liveDocs = [];
+    if (!d.ref) ['#live', '#live2'].forEach(sel => liveCard($(sel), id, doc => { liveDocs.push(doc); liveName(doc, id, f.who.value); livePaint(doc, id, +it.palette || 0); }));
+    f.who.addEventListener('input', () => liveDocs.forEach(x => liveName(x, id, f.who.value)));
     $('#sup').onclick = surprise;
     $('#shr').onclick = async () => { const url = `${location.href.split('#')[0]}#design-${id}${it.palette ? '.p' + it.palette : ''}`, text = `Look at this Glasstory design: ${d.name}`;
       try { if (navigator.share) { await navigator.share({ title: 'Glasstory', text, url }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
