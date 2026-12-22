@@ -86,6 +86,7 @@
     </div></section>
     <section><div class="wrap">
       <h2>Popular designs</h2>
+      ${ILL()}
       <div class="grid">${feat.map(id => dcard(D.find(d => d.id === id))).join('')}</div>
       <p class="mt"><a class="btn dark" href="#designs">See all designs</a> <a class="btn ghost" href="#design-REF">Send us your reference</a></p>
     </div></section>
@@ -99,14 +100,16 @@
     </div></div></section>`;
   }
 
+  const ILL = () => `<div class="illnote"><b>These are sample illustrations.</b> The faces, names and stories shown are made up. On your cards we use the real photos and words you send us.</div>`;
   const SV = new Set(["001", "004", "008", "013", "056", "032", "071", "075", "079", "014", "017", "021", "092", "026", "065", "070", "090", "036", "049", "054", "059", "043", "050", "063", "020", "025", "082", "027", "035", "012"]);
-  const dcard = d => `<a class="dcard" href="#design-${d.id}">${SV.has(d.id) ? '<span class="vbadge">▶ Video</span>' : ''}<img loading="lazy" src="${img(d.id)}" alt="${esc(d.name)}"><div><b>${d.ref ? '' : d.id + ' · '}${esc(d.name)}</b><small>${esc(d.theme)}</small></div></a>`;
+  const dcard = d => `<a class="dcard" href="#design-${d.id}">${SV.has(d.id) ? '<span class="vbadge">▶ Video</span>' : ''}<img loading="lazy" src="${img(d.id)}" alt="${esc(d.name)}">${d.ref ? '' : '<span class="illtag sm">Sample</span>'}<div><b>${d.ref ? '' : d.id + ' · '}${esc(d.name)}</b><small>${esc(d.theme)}</small></div></a>`;
 
   const slugify = t => t.toLowerCase().replace(/&/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   function designs(tslug) {
     let theme = THEMES.find(t => slugify(t) === tslug) || 'All', term = '';
     app.innerHTML = `<div class="wrap"><section>
       <h2>Over 100 designs</h2><p class="muted">Every design works for anyone, in any content style, and can be recoloured to your wedding palette. Like parts of two or three designs? Open one and mix in the others. Have something else in mind? Start with "Your own reference".</p>
+      ${ILL()}
       <div class="chips" id="chips"></div>
       <input class="search" id="q" placeholder="Search: cricket, royal, newspaper, neon…">
       <div class="grid mt" id="g"></div></section></div>`;
@@ -130,7 +133,7 @@
       { design: id, qty: 1, size: C.sizes[0].id, qr: 'none', finish: 'clear', mix: [], parts: {}, changes: '', style: STYLES[0], lang: 'English', colours: '', addons: {}, notes: '' };
     it.mix = it.mix || []; it.parts = it.parts || {}; it.size = it.size || C.sizes[0].id; it.changes = it.changes || '';
     app.innerHTML = `<div class="wrap"><div class="cust">
-      <div class="preview"><img src="${img(id)}" alt="${esc(d.name)}">${SV.has(id) ? `<div class="svid"><div class="kick">Sample QR video for this design</div><video src="media/sv/${id}.mp4?v=2" controls playsinline preload="none" poster="${img(id)}"></video><p class="muted" style="font-size:13px">Sample with a demo narrator voice. Your real video uses your own photos and your own voice recording.</p></div>` : ''}<p class="muted mt" style="font-size:14px">${d.ref ? 'Your design is made from scratch, inspired by the screenshot you send us.' : 'Sample shown with illustrative names and faces. Your cards carry your own photos and text.'}</p></div>
+      <div class="preview"><div class="illwrap"><img src="${img(id)}" alt="${esc(d.name)}"><span class="illtag">Sample illustration</span></div>${d.ref ? '' : ILL()}${SV.has(id) ? `<div class="svid"><div class="kick">Sample QR video for this design</div><video src="media/sv/${id}.mp4?v=2" controls playsinline preload="none" poster="${img(id)}"></video><p class="muted" style="font-size:13px">Sample with a demo narrator voice. Your real video uses your own photos and your own voice recording.</p></div>` : ''}<p class="muted mt" style="font-size:14px">${d.ref ? 'Your design is made from scratch, inspired by the screenshot you send us.' : ''}</p></div>
       <form id="f">
         <div class="kick">${d.ref ? 'Custom design' : `Design ${d.id} · ${esc(d.theme)}`}</div>
         <h2>${esc(d.name)}</h2>
