@@ -17,7 +17,7 @@ window.CONFIG = {
   instagram: "glasstory.blr",
 
   // Google Form where customers upload stories and photos after ordering
-  contentFormUrl: "https://forms.gle/your-person-form",
+  contentFormUrl: "https://forms.gle/WWVYieiyBfRXNcos6",
   // Optional: Google Apps Script web-app URL that logs every order into a Google Sheet ("" = off)
   sheetWebhook: "https://script.google.com/macros/s/AKfycbx7-Kb0wvc2RohF8MV9aMXeTcj21YyoUHT1LIDPUj_qMobCU31PhmUKr_l0YPvAldXE/exec",
   // The orders page is at  yoursite/#admin  . Its PIN is set inside the Apps Script, not here.

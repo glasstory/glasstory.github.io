@@ -320,7 +320,7 @@
       <div class="stepbox"><h3>1 · Send the order on WhatsApp</h3><p class="muted">This sends us your full order. Nothing is booked until we receive it.</p><p class="mt"><a class="btn wa" href="${wa}" target="_blank" rel="noopener">Send order on WhatsApp</a></p></div>
       <div class="stepbox"><h3>2 · Pay the ${C.advancePct}% advance: ${rs(o.advance)}</h3>
         <div class="pay mt"><div id="qr"></div><div><p>Scan with any UPI app, or tap below on your phone.</p><p class="mt"><b>UPI ID:</b> ${esc(C.upiId)}<br><b>Amount:</b> ${rs(o.advance)}<br><b>Note:</b> ${esc(o.id)}</p><p class="mt"><a class="btn dark" href="${upi}">Pay with UPI app</a></p><p class="muted mt" style="font-size:13px">Send the payment screenshot on the same WhatsApp chat. Your slot is confirmed once we see it.</p></div></div></div>
-      <div class="stepbox"><h3>3 · Send stories and photos</h3><p class="muted">Fill the form once for each person on your cards. Your production slot starts when all content is in.</p><p class="mt"><a class="btn ghost" href="${esc(C.contentFormUrl)}" target="_blank" rel="noopener">Open the content form</a></p></div>
+      <div class="stepbox"><h3>3 · Send stories and photos</h3><p class="muted">Fill the form once for each person on your cards. Then send 1–3 photos per person (and voice notes, if you chose a QR video) on WhatsApp with your order number. Your production slot starts when all content is in.</p><p class="mt"><a class="btn ghost" href="${esc(C.contentFormUrl)}" target="_blank" rel="noopener">Open the content form</a></p></div>
     </section></div>`;
     try { const q = qrcode(0, 'M'); q.addData(upi); q.make(); $('#qr').innerHTML = q.createImgTag(5, 8, 'UPI QR'); } catch (e) { $('#qr').textContent = ''; }
   }
