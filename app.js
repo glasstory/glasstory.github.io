@@ -24,6 +24,59 @@
 
   function toast(t) { const e = $('#toast'); e.textContent = t; e.classList.add('show'); setTimeout(() => e.classList.remove('show'), 2200); }
 
+
+  // ---------- colour palettes + live preview ----------
+  const PAL = [['Emerald & Gold','#0e7c5a','#c9a227'],['Royal Blue & Gold','#1f3fa8','#d4af37'],['Maroon & Gold','#7b1e2b','#c9a227'],['Blush & Rose Gold','#e8a0a8','#b76e79'],['Navy & Silver','#16243d','#9aa3ad'],['Teal & Coral','#0e7c80','#ff6f59'],['Sage & Cream','#8a9a7b','#d9c9a3'],['Lavender & Plum','#a78bca','#5b2a6e'],['Peach & Mint','#f5a97f','#7fcfb0'],['Mustard & Charcoal','#d9a21b','#3a3a3a'],['Rani Pink & Orange','#d81b72','#f28c28'],['Peacock & Magenta','#006d7a','#c2187a'],['Wine & Blush','#5e1a2e','#e7b3b8'],['Forest & Copper','#1f4d36','#b5651d'],['Sky & Lemon','#5aa9e6','#f4d35e'],['Black & Gold','#1a1a1a','#d4af37'],['Terracotta & Sand','#c1582f','#d8b890'],['Purple & Gold','#5a2d91','#d4af37'],['Red & Ivory','#c0202a','#e9dcc0'],['Turquoise & Yellow','#12a8a0','#f2c230'],['Dusty Rose & Grey','#c98b93','#7d8088'],['Olive & Rust','#6b7a2a','#a8421f'],['Ice Blue & Navy','#9cc7e8','#1c2f57'],['Marigold & Fuchsia','#f2a20c','#c4127a'],['Mint & Lilac','#86d1b3','#b49ad8'],['Chocolate & Caramel','#4a2c1a','#c58b4a'],['Coral & Navy','#f26b5b','#1c2f57'],['Bottle Green & Pink','#0f5a43','#ec8fa8'],['Indigo & Saffron','#2c2a7a','#f28c1e'],['Monochrome','#2b2b2b','#8c8c8c']];
+  const palLabel = n => PAL[n - 1] ? `Palette ${n} · ${PAL[n - 1][0]}` : '';
+  const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  const ycc = ([R, G, B]) => { const Y = .299 * R + .587 * G + .114 * B; return [Y, (B - Y) * .564, (R - Y) * .713]; };
+  const ang = (a, b) => { let d = Math.abs(a - b) % (2 * Math.PI); return d > Math.PI ? 2 * Math.PI - d : d; };
+  const isSkin = ([R, G, B, sh]) => { const mx = Math.max(R, G, B), mn = Math.min(R, G, B), L = (mx + mn) / 510, d = mx - mn; if (!d || sh > .2) return false; const S = d / 255 / (1 - Math.abs(2 * L - 1)); const H = mx === R ? ((G - B) / d * 60 + 360) % 360 : 999; return H >= 8 && H <= 36 && L > .28 && L < .88 && S > .2 && S < .92; };
+  // roles for each colour cluster of a design: 'a' main hue, 'b' second hue, 'n' neutral, 'k' keep
+  function roles(id) {
+    const base = (window.DCOL || {})[id] || []; let A = null;
+    const far = a => base.every(c => isSkin(c) || Math.hypot(c[0] - a[0], c[1] - a[1], c[2] - a[2]) > 48);
+    const cl = base.concat([[255, 219, 172], [236, 181, 143], [224, 172, 105], [198, 134, 66], [226, 140, 70], [172, 96, 42], [141, 85, 36], [92, 56, 30], [48, 32, 24]].filter(far).map(a => [...a, 0, 1]));
+    return cl.map(c => { const [Y, cb, cr] = ycc(c), mag = Math.hypot(cb, cr), h = Math.atan2(cr, cb);
+      if (c[4] || isSkin(c)) return { c, Y, mag, h, role: 'k' };
+      if (mag < 11) return { c, Y, mag, h, role: 'n' };
+      if (A == null) A = h; return { c, Y, mag, h, role: ang(h, A) < .75 ? 'a' : 'b' }; });
+  }
+  function palGroups(id) {
+    const main = roles(id).find(x => x.role === 'a'), all = PAL.map((p, i) => i + 1);
+    if (!main) return [['Colour palettes', all]];
+    const sorted = all.slice().sort((x, y) => { const hx = ycc(hex(PAL[x - 1][1])), hy = ycc(hex(PAL[y - 1][1])); return ang(Math.atan2(hx[2], hx[1]), main.h) - ang(Math.atan2(hy[2], hy[1]), main.h); });
+    return [['Matches this design', sorted.slice(0, 15).sort((a, b) => a - b)], ['Contrast', sorted.slice(15).sort((a, b) => a - b)]];
+  }
+  const pxCache = {};
+  function recolour(id, n) {
+    return new Promise(done => {
+      const go = src => {
+        if (!n || !PAL[n - 1]) return done(img(id));
+        const rl = roles(id), nocol = !rl.some(x => x.role === 'a'), pa = ycc(hex(PAL[n - 1][1])), pb = ycc(hex(PAL[n - 1][2]));
+        const T = rl.map((x, i) => { // per-cluster chroma transform [m00,m01,m10,m11,addCb,addCr]
+          if (x.role === 'k') return [1, 0, 0, 1, 0, 0];
+          const p = x.role === 'b' ? pb : pa, pm = Math.hypot(p[1], p[2]), ph = Math.atan2(p[2], p[1]);
+          if (x.role === 'n') { const k = (nocol && i > 0 ? .55 : .12) * Math.min(1, x.Y / 60, (255 - x.Y) / 60); return [1, 0, 0, 1, p[1] * k, p[2] * k]; }
+          const sc = Math.min(3, (.4 * x.mag + .6 * pm) / x.mag), d = ph - x.h, co = Math.cos(d) * sc, si = Math.sin(d) * sc; return [co, -si, si, co, 0, 0]; });
+        const out = new ImageData(new Uint8ClampedArray(src.data), src.width, src.height), D = out.data, K = rl.length, inv = 1 / (2 * 34 * 34);
+        for (let i = 0; i < D.length; i += 4) {
+          const R = D[i], G = D[i + 1], B = D[i + 2], Y = .299 * R + .587 * G + .114 * B, cb = (B - Y) * .564, cr = (R - Y) * .713;
+          let ws = 0, ob = 0, or = 0;
+          for (let k = 0; k < K; k++) { const c = rl[k].c, dr = R - c[0], dg = G - c[1], db = B - c[2], w = Math.exp(-(dr * dr + dg * dg + db * db) * inv) + 1e-6, t = T[k]; ws += w; ob += w * (t[0] * cb + t[1] * cr + t[4]); or += w * (t[2] * cb + t[3] * cr + t[5]); }
+          ob /= ws; or /= ws;
+          let r = 1.403 * or, g = -.344 * ob - .714 * or, b = 1.773 * ob, s = 1;
+          for (const v of [r, g, b]) { if (Y + v > 255) s = Math.min(s, (255 - Y) / v); else if (Y + v < 0) s = Math.min(s, -Y / v); }
+          D[i] = Y + r * s; D[i + 1] = Y + g * s; D[i + 2] = Y + b * s;
+        }
+        const c = document.createElement('canvas'); c.width = out.width; c.height = out.height; c.getContext('2d').putImageData(out, 0, 0); done(c.toDataURL('image/jpeg', .88));
+      };
+      if (pxCache[id]) return go(pxCache[id]);
+      const im = new Image(); im.onload = () => { try { const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; const x = c.getContext('2d'); x.drawImage(im, 0, 0); pxCache[id] = x.getImageData(0, 0, c.width, c.height); go(pxCache[id]); } catch (e) { done(img(id)); } };
+      im.onerror = () => done(img(id)); im.src = img(id);
+    });
+  }
+
   // ---------- pricing ----------
   const tierText = () => C.priceTiers.slice().reverse().map((t, i, arr) => `${arr[i + 1] ? t.from + '–' + (arr[i + 1].from - 1) : t.from + '+'} card${t.from === 1 && arr[i + 1] && arr[i + 1].from === 2 ? '' : 's'}: ${rs(t.price)} each`).join(' · ');
   const grpText = () => C.volumeDiscounts[0] ? ` · ${C.volumeDiscounts[0].from}+ cards: ${C.volumeDiscounts[0].pct}% off the whole order` : '';
@@ -169,7 +222,14 @@
         <div class="field"><label>Content style</label><select name="style">${STYLES.map(s => `<option ${s === it.style ? 'selected' : ''}>${s}</option>`).join('')}</select>
           <div class="hint">Roast &amp; Stories is funny; Heartfelt is a thank-you; Family &amp; Elders is respectful. You write the words after ordering.</div></div>
         <div class="field"><label>Language</label><select name="lang">${['English', 'Hinglish', 'Hindi', 'Other'].map(s => `<option ${s === it.lang ? 'selected' : ''}>${s}</option>`).join('')}</select></div>
-        <div class="field"><label>Colours (optional)</label><input type="text" name="colours" value="${esc(it.colours)}" placeholder="Keep the design's colours, or tell us your wedding colours"></div>
+        <div class="field"><label>Colours</label><div class="hint" style="margin:0 0 8px">Tap a palette to see this design in those colours. Keep the original, or pick any of 30.</div>
+          <div class="swrow"><img id="swthumb" class="swthumb" src="${img(id)}" alt="Live colour preview"><div style="flex:1;min-width:0">
+            <div class="swg"><span class="swl">Original</span><div class="sws"><button type="button" class="sw swo ${it.palette ? '' : 'on'}" data-p="0" title="Original colours" aria-label="Original colours">✓</button></div></div>
+            ${palGroups(id).map(([name, list]) => `<div class="swg"><span class="swl">${name}</span><div class="sws">${list.map(n => `<button type="button" class="sw ${+it.palette === n ? 'on' : ''}" data-p="${n}" title="${esc(PAL[n - 1][0])}" aria-label="${esc(palLabel(n))}" style="background:linear-gradient(135deg,${PAL[n - 1][1]} 50%,${PAL[n - 1][2]} 50%)"></button>`).join('')}</div></div>`).join('')}
+          </div></div>
+          <div id="swname" class="swname">${it.palette ? esc(palLabel(+it.palette)) : 'Original colours'}</div>
+          <div class="hint">${d.ref ? 'We apply your chosen palette to the design we create from your reference.' : 'The preview is a guide. Your photos keep their natural colours, and you see the exact colours on your proof before we print.'}</div>
+          <input type="text" name="colours" value="${esc(it.colours)}" placeholder="Other colour notes (optional), e.g. match our wedding invite" style="margin-top:8px"></div>
         <div class="field"><span class="flabel">Add-ons</span><div class="opts">
           ${C.addons.map(a => `<div class="addon"><div>${esc(a.name)}<div class="hint">${rs(a.price)} per ${a.unit}</div></div>${stepper('a_' + a.id, it.addons?.[a.id] || 0, 0)}</div>`).join('')}
         </div></div>
@@ -181,6 +241,12 @@
     const f = $('#f');
     f.addEventListener('change', e => { const q = e.target.closest('.qty'); if (q && e.target.tagName === 'INPUT') e.target.value = Math.min(500, Math.max(+e.target.dataset.min || 0, parseInt(e.target.value, 10) || 0)); });
     f.querySelectorAll('textarea').forEach(t => t.maxLength = 500); f.querySelectorAll('input[type=text]').forEach(t => t.maxLength = 200);
+    let palSeq = 0;
+    const showPal = async n => { const my = ++palSeq; it.palette = n || '';
+      f.querySelectorAll('.sw').forEach(b => b.classList.toggle('on', +b.dataset.p === (n || 0))); $('#swname').textContent = n ? palLabel(n) : 'Original colours';
+      if (d.ref) return; const url = await recolour(id, n); if (my !== palSeq) return; const big = $('.cust .preview .illwrap img'); if (big) big.src = url; $('#swthumb').src = url; };
+    f.addEventListener('click', e => { const b = e.target.closest('.sw'); if (b) showPal(+b.dataset.p); });
+    if (it.palette) showPal(+it.palette);
     let lastPool = [id, ...it.mix].join(',');
     const read = () => {
       const fd = new FormData(f);
@@ -233,7 +299,7 @@
     const fin = C.finishes.find(f => f.id === it.finish) || C.finishes[0];
     const ad = C.addons.filter(a => it.addons?.[a.id]).map(a => `${it.addons[a.id]} × ${a.name}`);
     const mix = it.design === 'REF' ? ['Original design from your reference screenshot (sent on WhatsApp)'] : it.mix?.length ? [`Mix of ${[it.design, ...it.mix].join(' + ')}: ` + PARTS.map(p => `${p} ${it.parts[p] || it.design}`).join(', ')] : [];
-    return [it.who && `For: ${it.who}`, `${it.qty} card${+it.qty === 1 ? '' : 's'}`, sizeOf(it).name, QRN[it.qr], fin.name, ...mix, `${it.style} · ${it.lang}`, it.colours && `Colours: ${it.colours}`, ...ad, it.changes && `Do differently: ${it.changes}`, it.notes && `Notes: ${it.notes}`].filter(Boolean);
+    return [it.who && `For: ${it.who}`, `${it.qty} card${+it.qty === 1 ? '' : 's'}`, sizeOf(it).name, QRN[it.qr], fin.name, ...mix, `${it.style} · ${it.lang}`, it.palette && palLabel(+it.palette), it.colours && `Colours: ${it.colours}`, ...ad, it.changes && `Do differently: ${it.changes}`, it.notes && `Notes: ${it.notes}`].filter(Boolean);
   }
 
   function cartView() {
@@ -303,7 +369,7 @@
       sent = true;
       save('gs_cust', { name: fd.name, phone: fd.phone, email: fd.email, address: fd.address });
       const dt = new Date(), id = 'GS-' + dt.toISOString().slice(2, 10).replace(/-/g, '') + '-' + Math.random().toString(36).slice(2, 6).toUpperCase();
-      const order = { id, at: dt.toISOString(), customer: fd, items: cart, total: Math.round(t), advance: Math.round(Math.round(t) * C.advancePct / 100) };
+      const order = { id, at: dt.toISOString(), customer: fd, items: cart.map(x => { if (!x.palette) return x; const y = { ...x, colours: [palLabel(+x.palette), x.colours].filter(Boolean).join(' · ') }; delete y.palette; return y; }), total: Math.round(t), advance: Math.round(Math.round(t) * C.advancePct / 100) };
       order.check = checkCode(id, t); order.text = waText(order);
       let orders = load('gs_orders', []); if (!Array.isArray(orders)) orders = []; orders = orders.slice(-30); orders.push(order); save('gs_orders', orders);
       if (C.sheetWebhook) { try { fetch(C.sheetWebhook, { method: 'POST', mode: 'no-cors', body: JSON.stringify(order) }); } catch (err) {} }
