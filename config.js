@@ -19,7 +19,7 @@ window.CONFIG = {
   // Google Form where customers upload stories and photos after ordering
   contentFormUrl: "https://forms.gle/your-person-form",
   // Optional: Google Apps Script web-app URL that logs every order into a Google Sheet ("" = off)
-  sheetWebhook: "https://script.google.com/macros/s/AKfycbyKkOlUrDV4kHMTS9bv9-gHmo5PAoWUvAF0bZM_cmaOgyouVtf5nLdYv27vVb4ceHOxXw/exec",
+  sheetWebhook: "https://script.google.com/macros/s/AKfycbx7-Kb0wvc2RohF8MV9aMXeTcj21YyoUHT1LIDPUj_qMobCU31PhmUKr_l0YPvAldXE/exec",
   // The orders page is at  yoursite/#admin  . Its PIN is set inside the Apps Script, not here.
 
   // Prices in rupees (per card unless noted)
@@ -49,7 +49,7 @@ window.CONFIG = {
     { id: "tag", name: "Mini glass tag with QR", price: 399, unit: "tag" },
     { id: "sleeve", name: "\"Top Secret\" gift sleeve", price: 49, unit: "sleeve" }
   ],
-  volumeDiscounts: [],
+  volumeDiscounts: [{ from: 8, pct: 10 }], // whole order value, 8+ cards in total
   advancePct: 50,
   // Calendar days needed from complete content to delivery
   leadDays: { none: 14, voice: 21, mission: 28 },

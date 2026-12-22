@@ -24,6 +24,7 @@
 
   // ---------- pricing ----------
   const tierText = () => C.priceTiers.slice().reverse().map((t, i, arr) => `${arr[i + 1] ? t.from + '–' + (arr[i + 1].from - 1) : t.from + '+'} card${t.from === 1 && arr[i + 1] && arr[i + 1].from === 2 ? '' : 's'}: ${rs(t.price)} each`).join(' · ');
+  const grpText = () => C.volumeDiscounts[0] ? ` · ${C.volumeDiscounts[0].from}+ cards: ${C.volumeDiscounts[0].pct}% off the whole order` : '';
   const cartQty = (skip) => cart.reduce((s, x, i) => s + (i === skip ? 0 : (+x.qty || 0)), 0);
   function linePrice(it, orderQty) {
     const fin = C.finishes.find(f => f.id === it.finish) || C.finishes[0];
@@ -31,14 +32,15 @@
     const perCard = tier.price + (C.qr[it.qr] || 0) + fin.price + sizeOf(it).price;
     const cards = perCard * it.qty;
     const vd = C.volumeDiscounts.find(v => (orderQty || it.qty) >= v.from);
-    const disc = vd ? cards * vd.pct / 100 : 0;
     const addons = C.addons.reduce((s, a) => s + (it.addons?.[a.id] || 0) * a.price, 0);
     const mix = it.design === 'REF' ? C.refFee : (it.mix?.length ? C.mixFee : 0);
+    const disc = vd ? Math.round((cards + addons + mix) * vd.pct / 100) : 0;
     return { perCard, cards, disc, discPct: vd?.pct || 0, addons, mix, total: cards - disc + addons + mix };
   }
   const qrList = items => ['voice', 'mission'].filter(k => items.some(i => i.qr === k)).map(k => ({ name: QRN[k] + ' (whole order)', price: C.qr[k] }));
   const qrSum = items => qrList(items).reduce((s, x) => s + x.price, 0);
   const qrRows = (items, cls) => qrList(items).map(x => `<${cls === 'tr' ? 'tr><td' : 'div class="row"><span'}>${esc(x.name)}</${cls === 'tr' ? 'td><td' : 'span><span'}>${rs(x.price)}</${cls === 'tr' ? 'td></tr' : 'span></div'}>`).join('');
+  const grpRow = items => { const q = items.reduce((s, x) => s + (+x.qty || 0), 0), d = items.reduce((s, it) => s + linePrice(it, q).disc, 0), v0 = C.volumeDiscounts[0]; return d ? `<div class="row" style="color:#0e7c80"><span>Includes ${v0.pct}% group discount (${v0.from}+ cards)</span><span>− ${rs(d)}</span></div>` : (v0 ? `<div class="row muted" style="font-size:13px"><span>${v0.from - q} more card${v0.from - q === 1 ? '' : 's'} for ${v0.pct}% off the whole order</span><span></span></div>` : ''); };
   const cartTotal = () => { const q = cartQty(); return cart.reduce((s, it) => s + linePrice(it, q).total, 0); };
 
   // ---------- views ----------
@@ -52,7 +54,7 @@
           <h1>Your squad's stories,<br>printed on glass.</h1>
           <p class="lead">${esc(C.tagline)} A card for every groomsman, bridesmaid, cousin or teammate, with their own stories, photo and an optional QR video. Over 100 designs, mix your favourites, or send us a screenshot of something you love. Made to order.</p>
           <a class="btn" href="#designs">Choose a design</a> &nbsp; <a class="btn ghost" href="#how">How it works</a>
-          <p class="muted mt">${tierText()}</p>
+          <p class="muted mt">${tierText()}${grpText()}</p>
         </div>
         <div class="stack"><img src="${img('006')}" alt=""><img src="${img('026')}" alt=""><img src="${img('066')}" alt=""></div>
       </div>
@@ -142,7 +144,7 @@
         <h2>${esc(d.name)}</h2>
         <p class="muted">Matching QR video style: ${esc(d.video)}</p>
         <div class="field"><label>Who is this design for? (names)</label><input type="text" name="who" value="${esc(it.who || '')}" placeholder="e.g. Rohan, or Rohan &amp; Karan"><div class="hint">Helps us match each person's photos and stories to the right design.</div></div>
-        <div class="field"><label>Number of cards in this design</label>${stepper('qty', it.qty, 1)}<div class="hint">Price per card depends on the total cards in your whole order: ${tierText()}. Different design for each person? Add each design with its own number of cards; they all count towards the total.</div></div>
+        <div class="field"><label>Number of cards in this design</label>${stepper('qty', it.qty, 1)}<div class="hint">Price per card depends on the total cards in your whole order: ${tierText()}${grpText()}. Different design for each person? Add each design with its own number of cards; they all count towards the total.</div></div>
         ${C.sizes.length > 1 ? `<div class="field"><span class="flabel">Card size</span><div class="opts">
           ${C.sizes.map(z => `<label class="opt ${it.size === z.id ? 'on' : ''}"><input type="radio" name="size" value="${z.id}" ${it.size === z.id ? 'checked' : ''}>${esc(z.name)}<span class="price">${z.price ? '+ ' + rs(z.price) + ' / card' : 'included'}</span></label>`).join('')}
         </div><div class="hint">${esc(C.bigSizeNote)}</div></div>` : `<div class="field"><span class="flabel">Card size</span><div class="hint" style="margin:0">${esc(C.sizes[0].name)}. ${esc(C.bigSizeNote.replace('See Printed Glass.', ''))}<a href="#printed-glass">See Printed Glass</a>.</div><input type="hidden" name="size" value="${C.sizes[0].id}"></div>`}
@@ -202,7 +204,7 @@
       const p = linePrice(it, cartQty(editIndex != null ? +editIndex : -1) + it.qty);
       $('#tot').innerHTML = `
         <div class="row"><span>${it.qty} cards × ${rs(p.perCard)}</span><span>${rs(p.cards)}</span></div>
-        ${p.disc ? `<div class="row"><span>Volume discount ${p.discPct}%</span><span>− ${rs(p.disc)}</span></div>` : ''}
+        ${p.disc ? `<div class="row"><span>Group discount ${p.discPct}% (8+ cards)</span><span>− ${rs(p.disc)}</span></div>` : ''}
         ${p.addons ? `<div class="row"><span>Add-ons</span><span>${rs(p.addons)}</span></div>` : ''}
         ${p.mix ? `<div class="row"><span>${d.ref ? 'Custom design from your reference' : 'Custom mix of ' + [id, ...it.mix].join(' + ')}</span><span>${rs(p.mix)}</span></div>` : ''}
         <div class="row big"><span>Total</span><span>${rs(p.total)}</span></div>
@@ -238,6 +240,7 @@
         <div class="citem"><img src="${img(it.design)}" alt=""><div><b>${d.id} · ${esc(d.name)}</b><ul>${itemSummary(it).map(s => `<li>${esc(s)}</li>`).join('')}</ul>
         <div class="mt" style="margin-top:8px"><button class="linkbtn" data-edit="${i}">Edit</button><button class="linkbtn" data-del="${i}">Remove</button></div></div><b>${rs(p.total)}</b></div>`; }).join('')}
       </div><div><div class="total">
+        ${grpRow(cart)}
         <div class="row big" style="border:0;margin:0;padding:0"><span>Total</span><span>${rs(t)}</span></div>
         <div class="row muted"><span>${C.advancePct}% advance</span><span>${rs(t * C.advancePct / 100)}</span></div>
         <div class="row muted"><span>${esc(C.gstNote)}</span><span></span></div>
@@ -272,6 +275,7 @@
       <button class="btn block mt" type="submit">Place order</button>
     </form><div><div class="total">
       ${cart.map(it => { const d = D.find(x => x.id === it.design); return `<div class="row"><span>${d.id} · ${esc(d.name)} × ${it.qty}</span><span>${rs(linePrice(it, cartQty()).total)}</span></div>`; }).join('')}
+      ${grpRow(cart)}
       <div class="row big"><span>Total</span><span>${rs(t)}</span></div>
       <div class="row muted"><span>Advance now (${C.advancePct}%)</span><span>${rs(t * C.advancePct / 100)}</span></div>
     </div><p class="muted mt" style="font-size:13px">Lead time for this order: about ${lead} days from the day all photos and stories reach us.</p></div></div></section></div>`;
@@ -299,6 +303,7 @@
     if (c.planner) L.push(`Planner: ${c.planner}`); if (c.gstin) L.push(`GSTIN: ${c.gstin}`);
     L.push('');
     o.items.forEach((it, i) => { const d = D.find(x => x.id === it.design); L.push(`${i + 1}. Design ${d.id} ${d.name}: ${rs(linePrice(it, o.items.reduce((s, x) => s + (+x.qty || 0), 0)).total)}`); itemSummary(it).forEach(s => L.push('   - ' + s)); });
+    { const q = o.items.reduce((s, x) => s + (+x.qty || 0), 0), d = o.items.reduce((s, it) => s + linePrice(it, q).disc, 0); if (d) L.push(`Includes group discount: − ${rs(d)}`); }
     L.push('', `Total ${rs(o.total)} · Advance ${rs(o.advance)}`, `Check code: ${checkCode(o.id, o.total)}`, 'I will pay the advance by UPI and send the screenshot here.');
     return L.join('\n');
   }
@@ -344,7 +349,7 @@
       <div class="kick">For teams &amp; companies</div><h2>Recognition your team will actually keep</h2>
       <p class="muted">Farewells, work anniversaries, team awards, offsites and client thank-yous. Company logo and colours included, GST invoice on request, delivery across India.</p>
       <div class="stepbox"><h3>Designs that suit work</h3><p>Breaking News (006), Superhero League (013), Achievement Unlocked (025), Award Night (031), Share Certificate (042), Trophy Cabinet (095), Letterpress (096).</p></div>
-      <div class="stepbox"><h3>Set pricing</h3><p>${tierText()}. The price is set by the total cards in your order, across all designs, and applied automatically in the cart.</p></div>
+      <div class="stepbox"><h3>Set pricing</h3><p>${tierText()}${grpText()}. The price is set by the total cards in your order, across all designs, and applied automatically in the cart.</p></div>
       <p class="mt"><a class="btn" href="#designs">Browse designs</a> &nbsp; <a class="btn ghost" href="https://wa.me/${C.whatsapp}?text=${encodeURIComponent('Hi, I want a quote for team keepsakes.')}" target="_blank" rel="noopener">Ask for a quote</a></p>
     </section></div>`;
   }
@@ -457,7 +462,7 @@
             <div class="qbody"><h3>${i + 1}. ${d.id} · ${esc(d.name)}${it.mix?.length ? ' (custom mix)' : ''}</h3>
               <ul>${itemSummary(it).map(sx => `<li>${esc(sx)}</li>`).join('')}</ul>
               <table class="qt"><tr><td>${it.qty} cards × ${rs(p.perCard)}</td><td>${rs(p.cards)}</td></tr>
-                ${p.disc ? `<tr><td>Volume discount ${p.discPct}%</td><td>− ${rs(p.disc)}</td></tr>` : ''}
+                ${p.disc ? `<tr><td>Group discount ${p.discPct}% (8+ cards)</td><td>− ${rs(p.disc)}</td></tr>` : ''}
                 ${p.addons ? `<tr><td>Add-ons</td><td>${rs(p.addons)}</td></tr>` : ''}
                 ${p.mix ? `<tr><td>${it.design === 'REF' ? 'Custom design from your reference' : 'Custom mix'}</td><td>${rs(p.mix)}</td></tr>` : ''}
                 <tr class="b"><td>Item total</td><td>${rs(p.total)}</td></tr></table></div></div>`; }).join('')}
@@ -503,7 +508,7 @@
           ${isQ ? '' : `<p class="muted" style="font-size:14px">Advance ${rs(r.advance)} · Check code <b>${esc(checkCode(r.id, r.total))}</b> (must match the customer's WhatsApp)</p>`}
           <div class="oact"><select data-st="${esc(r.id)}">${STATUSES.map(s => `<option ${s === r.status ? 'selected' : ''}>${s}</option>`).join('')}</select>
             <a class="btn wa" href="https://wa.me/91${esc(String(r.phone).replace(/\D/g, '').slice(-10))}" target="_blank" rel="noopener">WhatsApp</a>
-            ${isQ ? '' : `<button class="btn ghost" data-q="${esc(r.id)}">Quote PDF</button>`}</div></details>`;
+            ${isQ ? '' : `<button class="btn ghost" data-q="${esc(r.id)}">Quote PDF</button><a class="btn dark" href="#aproof-${esc(r.id)}">Proofs</a>`}</div></details>`;
       }).join('') || '<p class="muted">No orders here.</p>';
     };
     const fetchRows = async () => {
@@ -530,6 +535,114 @@
     if (pin) fetchRows(); else { $('#login').style.display = 'block'; $('#list').innerHTML = ''; }
   }
 
+
+  // ---------- proofs ----------
+  const api = async (q) => { const r = await fetch(`${C.sheetWebhook}?${new URLSearchParams(q)}`); return r.json(); };
+  const apiPost = async (o) => { const r = await fetch(C.sheetWebhook, { method: 'POST', body: JSON.stringify(o) }); return r.json(); };
+  const proofUrl = (id, t) => `${location.origin}${location.pathname}#proof-${id}.${t}`;
+  const PST = { 'Waiting for customer': 'pw', 'Change requested': 'pc', 'Approved': 'pa' };
+  const shrink = file => new Promise((ok, no) => { const im = new Image(); im.onload = () => { const k = Math.min(1, 1800 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); ok(c.toDataURL('image/jpeg', 0.86)); URL.revokeObjectURL(im.src); }; im.onerror = no; im.src = URL.createObjectURL(file); });
+  const media = c => c.kind === 'video' ? `<p><a class="btn ghost" href="${esc(c.link)}" target="_blank" rel="noopener">▶ Watch QR video proof</a></p>` : `<a href="${esc(c.link)}" target="_blank" rel="noopener"><img class="pimg" src="${esc(c.link)}" alt="Card ${c.card} proof" loading="lazy"></a>`;
+
+  async function proof(arg) {
+    const [id, t] = arg.split('.');
+    app.innerHTML = `<div class="wrap"><section style="max-width:820px"><p class="muted">Loading your proofs…</p></section></div>`;
+    let st;
+    try { st = await api({ proof: id, t }); } catch (e) { st = { ok: false, err: 'net' }; }
+    if (!st.ok) { app.innerHTML = `<div class="wrap"><section style="max-width:720px"><h2>Proofs</h2><div class="warn">${st.err === 'net' ? 'Could not load the proofs. Check your internet and refresh.' : 'This proof link is not valid. Please use the latest link we sent on WhatsApp.'}</div></section></div>`; return; }
+    const draw = () => {
+      const ready = st.cards.length >= st.ordered && st.cards.every(c => c.status === 'Approved');
+      const upi = `upi://pay?pa=${encodeURIComponent(C.upiId)}&pn=${encodeURIComponent(C.upiName)}&am=${st.balance}&cu=INR&tn=${encodeURIComponent(st.id + ' balance')}`;
+      app.innerHTML = `<div class="wrap"><section style="max-width:820px">
+        <h2>Your proofs · ${esc(st.id)}</h2>
+        ${st.signed ? `<div class="okbox">Approved for printing by <b>${esc(st.signedBy)}</b> on ${esc(st.signedAt)}. Your cards are now in production.</div>`
+          : `<div class="stepbox"><p><b>Please check every card carefully:</b> names, spellings, dates, stories and photos. What you approve is exactly what we print on glass, and glass can't be corrected after printing.</p><p class="muted mt">Each card has ${st.free} free changes. After that, each change is ${rs(st.fee)}.</p></div>`}
+        ${st.cards.length < st.ordered ? `<div class="warn mt">${st.cards.length} of ${st.ordered} card proofs are ready. We'll message you when the rest are up.</div>` : ''}
+        <div id="pl">${st.cards.map(c => { const left = Math.max(0, st.free - c.used); return `
+          <div class="pcard"><div class="phead"><b>Card ${c.card}${c.who ? ' · ' + esc(c.who) : ''}</b><span class="pill ${PST[c.status] || ''}">${esc(c.status)}</span></div>
+            <p class="muted" style="font-size:13px">Version ${c.version} · ${c.used} change${c.used === 1 ? '' : 's'} used${c.extra ? ` · extra ${rs(c.extra)}` : ''}</p>
+            ${media(c)}
+            ${c.status === 'Change requested' ? `<p class="muted mt">Your change request: “${esc(c.note)}”. We're working on it and will send a new version.</p>` : ''}
+            ${!st.signed && c.status === 'Waiting for customer' ? `<div class="pact" data-c="${c.card}">
+              <button class="btn" data-a="ok">Approve this card</button><button class="btn ghost" data-a="ch">Request a change</button>
+              <div class="chbox" style="display:none"><textarea placeholder="What should we change? e.g. spelling of the name, a different photo, swap a line"></textarea>
+                <p class="${left ? 'muted' : 'warn'}" style="font-size:13px">${left ? `${left} of ${st.free} free changes left on this card.` : `Free changes used. This change costs ${rs(st.fee)}, added to your balance.`}</p>
+                <button class="btn dark" data-a="send">Send change request</button></div></div>` : ''}
+            ${c.history.length > 1 ? `<details class="mt"><summary class="muted">Earlier versions (${c.history.length - 1})</summary>${c.history.slice(0, -1).map(h => `<p class="muted" style="font-size:13px">Version ${h.version}: ${esc(h.status)}${h.note ? ' – “' + esc(h.note) + '”' : ''}</p>`).join('')}</details>` : ''}
+          </div>`; }).join('')}</div>
+        ${!st.signed && ready ? `<div class="stepbox mt" id="sign"><h3>Final approval for printing</h3>
+          <label class="check"><input type="checkbox" id="sgok"> I have checked all ${st.cards.length} cards, including names, spellings, dates and photos, and approve them for printing exactly as shown.</label>
+          <div class="field mt"><label>Your full name</label><input type="text" id="sgname" value="${esc(st.name)}"></div>
+          <button class="btn block" id="sgo">Approve all for printing</button></div>` : ''}
+        ${!st.signed && !ready && st.cards.length >= st.ordered ? `<p class="muted mt">Approve every card to unlock the final approval.</p>` : ''}
+        ${st.signed ? `<div class="stepbox mt"><h3>Balance: ${rs(st.balance)}</h3><p class="muted">Order total ${rs(st.total)}${st.extra ? ` + extra changes ${rs(st.extra)}` : ''} − advance ${rs(st.advance)}. Due before dispatch.</p>
+          <div class="pay mt"><div id="qr"></div><div><p><b>UPI ID:</b> ${esc(C.upiId)}<br><b>Amount:</b> ${rs(st.balance)}<br><b>Note:</b> ${esc(st.id)} balance</p><p class="mt"><a class="btn dark" href="${upi}">Pay with UPI app</a></p></div></div></div>` : ''}
+        <p class="mt"><a class="btn wa ghost" href="https://wa.me/${C.whatsapp}?text=${encodeURIComponent('Hi, about my proofs for order ' + st.id)}" target="_blank" rel="noopener">Questions? WhatsApp us</a></p>
+      </section></div>`;
+      if (st.signed) { try { const q = qrcode(0, 'M'); q.addData(upi); q.make(); $('#qr').innerHTML = q.createImgTag(4, 8, 'UPI QR'); } catch (e) {} }
+      app.onclick = async e => {
+        const a = e.target.dataset.a; if (!a) return; const box = e.target.closest('.pact'), card = +box.dataset.c;
+        if (a === 'ch') { box.querySelector('.chbox').style.display = 'block'; box.querySelector('textarea').focus(); return; }
+        const note = a === 'send' ? box.querySelector('textarea').value.trim() : '';
+        if (a === 'send' && !note) { toast('Please write what to change'); return; }
+        e.target.disabled = true; e.target.textContent = 'Saving…';
+        try { const r = await apiPost({ action: 'proofFeedback', id, t, card, decision: a === 'ok' ? 'approve' : 'change', note }); if (!r.ok) throw r; st = r; toast(a === 'ok' ? 'Card approved' : 'Change request sent'); draw(); }
+        catch (err) { toast('Could not save. Please try again.'); e.target.disabled = false; e.target.textContent = 'Try again'; }
+      };
+      const sg = $('#sgo'); if (sg) sg.onclick = async () => {
+        if (!$('#sgok').checked) { toast('Please tick the box to confirm'); return; }
+        const name = $('#sgname').value.trim(); if (name.length < 2) { toast('Please type your name'); return; }
+        sg.disabled = true; sg.textContent = 'Saving…';
+        try { const r = await apiPost({ action: 'proofSign', id, t, name }); if (!r.ok) throw r; st = r; draw(); window.scrollTo(0, 0); }
+        catch (err) { toast('Could not save. Please try again.'); sg.disabled = false; sg.textContent = 'Approve all for printing'; }
+      };
+    };
+    draw();
+  }
+
+  async function aproof(id) {
+    const pin = load('gs_pin', '');
+    if (!pin) { location.hash = '#admin'; return; }
+    app.innerHTML = `<div class="wrap"><section style="max-width:820px"><p class="muted">Loading…</p></section></div>`;
+    let st;
+    const reload = async () => { st = await api({ proofsFor: id, pin }); };
+    try { await reload(); } catch (e) { st = { ok: false }; }
+    if (!st.ok) { app.innerHTML = `<div class="wrap"><section><h2>Proofs</h2><div class="warn">Could not load this order. Open it again from the Orders page.</div><p class="mt"><a class="btn" href="#admin">Orders</a></p></section></div>`; return; }
+    const draw = () => {
+      const link = proofUrl(st.id, st.token), phone = '91' + String(st.phone).replace(/\D/g, '').slice(-10);
+      const changed = st.cards.filter(c => c.status === 'Change requested'), waiting = st.cards.filter(c => c.status === 'Waiting for customer');
+      const msg = (st.cards.some(c => c.version > 1) ? `Hi ${st.name}, updated proofs for your Glasstory order ${st.id} are ready.` : `Hi ${st.name}, your Glasstory proofs for order ${st.id} are ready.`) + ` Please check every card and tap Approve, or ask for a change:\n${link}\n\nEach card has ${st.free} free changes.`;
+      const who = []; (st.items || []).forEach(it => { const names = String(it.who || '').split(/[,;\n]+/).map(x => x.trim()).filter(Boolean); for (let k = 0; k < (+it.qty || 0); k++) who.push({ name: names[k] || '', design: it.design, qr: it.qr }); });
+      const slots = Math.max(st.ordered, st.cards.length);
+      app.innerHTML = `<div class="wrap"><section style="max-width:900px">
+        <p><a href="#admin">← Orders</a></p>
+        <h2>Proofs · ${esc(st.id)} · ${esc(st.name)}</h2>
+        <div class="astats"><div><b>${st.cards.length}/${st.ordered}</b>uploaded</div><div><b>${st.cards.filter(c => c.status === 'Approved').length}</b>approved</div><div><b>${changed.length}</b>changes asked</div><div><b>${rs(st.extra)}</b>extra charges</div></div>
+        ${st.signed ? `<div class="okbox mt">Signed off by <b>${esc(st.signedBy)}</b> on ${esc(st.signedAt)}. Balance due ${rs(st.balance)}.</div>` : ''}
+        <div class="stepbox mt"><h3>Customer's proof link</h3><p style="word-break:break-all"><a href="${esc(link)}" target="_blank" rel="noopener">${esc(link)}</a></p>
+          <p class="mt"><a class="btn wa" href="https://wa.me/${phone}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">Send proofs on WhatsApp</a> <button class="btn ghost" id="cp">Copy link</button></p></div>
+        ${Array.from({ length: slots }, (_, i) => { const n = i + 1, c = st.cards.find(x => x.card === n), w = who[i] || {}; return `
+          <div class="pcard"><div class="phead"><b>Card ${n}</b><span class="muted">Design ${esc(w.design || '')}${w.qr && w.qr !== 'none' ? ' · ' + esc(QRN[w.qr].split(' (')[0]) : ''}</span>${c ? `<span class="pill ${PST[c.status] || ''}">${esc(c.status)} · v${c.version}</span>` : '<span class="pill">No proof yet</span>'}</div>
+            ${c ? `${media(c)}${c.note ? `<p class="${c.status === 'Change requested' ? 'warn' : 'muted'} mt">Customer: “${esc(c.note)}”</p>` : ''}<p class="muted" style="font-size:13px">${c.used} change${c.used === 1 ? '' : 's'} used${c.extra ? ' · extra ' + rs(c.extra) : ''}</p>` : ''}
+            ${st.signed ? '' : `<div class="pup" data-c="${n}"><input type="text" class="pwho" placeholder="Name on this card" value="${esc(c ? c.who : w.name)}">
+              <input type="file" accept="image/*" class="pfile"><input type="url" class="pvid" placeholder="…or QR video link (Drive / YouTube)">
+              <button class="btn dark" data-up="1">${c ? 'Upload new version' : 'Upload proof'}</button></div>`}
+          </div>`; }).join('')}
+      </section></div>`;
+      $('#cp').onclick = () => { navigator.clipboard?.writeText(link); toast('Link copied'); };
+      app.onclick = async e => {
+        if (!e.target.dataset.up) return; const box = e.target.closest('.pup'), card = +box.dataset.c;
+        const f = box.querySelector('.pfile').files[0], vid = box.querySelector('.pvid').value.trim(), who = box.querySelector('.pwho').value.trim();
+        if (!f && !vid) { toast('Choose an image or paste a video link'); return; }
+        e.target.disabled = true; e.target.textContent = 'Uploading…';
+        try { const body = { action: 'proofUpload', pin, id: st.id, card, who }; if (f) { body.kind = 'image'; body.data = await shrink(f); } else { body.kind = 'video'; body.link = vid; }
+          const r = await apiPost(body); if (!r.ok) throw r; st = r; toast('Proof uploaded'); draw(); }
+        catch (err) { toast('Upload failed' + (err && err.err ? ': ' + err.err : '')); e.target.disabled = false; e.target.textContent = 'Try again'; }
+      };
+    };
+    draw();
+  }
+
   function notFound() { app.innerHTML = `<div class="wrap"><section><h2>Page not found</h2><p class="mt"><a class="btn" href="#home">Home</a></p></section></div>`; }
 
   // ---------- router ----------
@@ -553,6 +666,8 @@
     else if (h === 'printed-glass') printed();
     else if (m('quote-') != null) quote(m('quote-'));
     else if (h === 'admin') admin();
+    else if (m('proof-') != null) proof(m('proof-'));
+    else if (m('aproof-') != null) aproof(m('aproof-'));
     else notFound();
   }
 
