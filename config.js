@@ -19,7 +19,7 @@ window.CONFIG = {
   // Google Form where customers upload stories and photos after ordering
   contentFormUrl: "https://forms.gle/your-person-form",
   // Optional: Google Apps Script web-app URL that logs every order into a Google Sheet ("" = off)
-  sheetWebhook: "",
+  sheetWebhook: "https://script.google.com/macros/s/AKfycbyKkOlUrDV4kHMTS9bv9-gHmo5PAoWUvAF0bZM_cmaOgyouVtf5nLdYv27vVb4ceHOxXw/exec",
   // The orders page is at  yoursite/#admin  . Its PIN is set inside the Apps Script, not here.
 
   // Prices in rupees (per card unless noted)
