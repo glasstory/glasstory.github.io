@@ -12,7 +12,7 @@ window.CONFIG = {
   // Advance is paid by UPI straight to this ID
   upiId: "sayyamgadiya@okhdfcbank",
   upiName: "Glasstory",
-  email: "",   // add an email later if you want one shown
+  email: "sayyamgadiya@gmail.com",
   instagram: "glasstory.blr",
 
   // Google Form where customers upload stories and photos after ordering
