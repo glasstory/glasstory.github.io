@@ -48,27 +48,34 @@
     const sorted = all.slice().sort((x, y) => { const hx = ycc(hex(PAL[x - 1][1])), hy = ycc(hex(PAL[y - 1][1])); return ang(Math.atan2(hx[2], hx[1]), main.h) - ang(Math.atan2(hy[2], hy[1]), main.h); });
     return [['Matches this design', sorted.slice(0, 15).sort((a, b) => a - b)], ['Contrast', sorted.slice(15).sort((a, b) => a - b)]];
   }
+  // returns f(R,G,B) -> [r,g,b] for design id in palette n (same maths for pixels and for CSS colours)
+  function mapper(id, n) {
+    const rl = roles(id), nocol = !rl.some(x => x.role === 'a'), pa = ycc(hex(PAL[n - 1][1])), pb = ycc(hex(PAL[n - 1][2]));
+    const T = rl.map((x, i) => {
+      if (x.role === 'k') return [1, 0, 0, 1, 0, 0];
+      const p = x.role === 'b' ? pb : pa, pm = Math.hypot(p[1], p[2]), ph = Math.atan2(p[2], p[1]);
+      if (x.role === 'n') { const k = (nocol && i > 0 ? .55 : .12) * Math.min(1, x.Y / 60, (255 - x.Y) / 60); return [1, 0, 0, 1, p[1] * k, p[2] * k]; }
+      const sc = Math.min(3, (.4 * x.mag + .6 * pm) / x.mag), d = ph - x.h, co = Math.cos(d) * sc, si = Math.sin(d) * sc; return [co, -si, si, co, 0, 0]; });
+    const K = rl.length, inv = 1 / (2 * 34 * 34), o = [0, 0, 0];
+    return (R, G, B) => {
+      const Y = .299 * R + .587 * G + .114 * B, cb = (B - Y) * .564, cr = (R - Y) * .713;
+      let ws = 0, ob = 0, or = 0;
+      for (let k = 0; k < K; k++) { const c = rl[k].c, dr = R - c[0], dg = G - c[1], db = B - c[2], w = Math.exp(-(dr * dr + dg * dg + db * db) * inv) + 1e-6, t = T[k]; ws += w; ob += w * (t[0] * cb + t[1] * cr + t[4]); or += w * (t[2] * cb + t[3] * cr + t[5]); }
+      ob /= ws; or /= ws;
+      const r = 1.403 * or, g = -.344 * ob - .714 * or, bl = 1.773 * ob; let sc = 1;
+      if (Y + r > 255) sc = Math.min(sc, (255 - Y) / r); else if (Y + r < 0) sc = Math.min(sc, -Y / r);
+      if (Y + g > 255) sc = Math.min(sc, (255 - Y) / g); else if (Y + g < 0) sc = Math.min(sc, -Y / g);
+      if (Y + bl > 255) sc = Math.min(sc, (255 - Y) / bl); else if (Y + bl < 0) sc = Math.min(sc, -Y / bl);
+      o[0] = Y + r * sc; o[1] = Y + g * sc; o[2] = Y + bl * sc; return o;
+    };
+  }
   const pxCache = {};
   function recolour(id, n) {
     return new Promise(done => {
       const go = src => {
         if (!n || !PAL[n - 1]) return done(img(id));
-        const rl = roles(id), nocol = !rl.some(x => x.role === 'a'), pa = ycc(hex(PAL[n - 1][1])), pb = ycc(hex(PAL[n - 1][2]));
-        const T = rl.map((x, i) => { // per-cluster chroma transform [m00,m01,m10,m11,addCb,addCr]
-          if (x.role === 'k') return [1, 0, 0, 1, 0, 0];
-          const p = x.role === 'b' ? pb : pa, pm = Math.hypot(p[1], p[2]), ph = Math.atan2(p[2], p[1]);
-          if (x.role === 'n') { const k = (nocol && i > 0 ? .55 : .12) * Math.min(1, x.Y / 60, (255 - x.Y) / 60); return [1, 0, 0, 1, p[1] * k, p[2] * k]; }
-          const sc = Math.min(3, (.4 * x.mag + .6 * pm) / x.mag), d = ph - x.h, co = Math.cos(d) * sc, si = Math.sin(d) * sc; return [co, -si, si, co, 0, 0]; });
-        const out = new ImageData(new Uint8ClampedArray(src.data), src.width, src.height), D = out.data, K = rl.length, inv = 1 / (2 * 34 * 34);
-        for (let i = 0; i < D.length; i += 4) {
-          const R = D[i], G = D[i + 1], B = D[i + 2], Y = .299 * R + .587 * G + .114 * B, cb = (B - Y) * .564, cr = (R - Y) * .713;
-          let ws = 0, ob = 0, or = 0;
-          for (let k = 0; k < K; k++) { const c = rl[k].c, dr = R - c[0], dg = G - c[1], db = B - c[2], w = Math.exp(-(dr * dr + dg * dg + db * db) * inv) + 1e-6, t = T[k]; ws += w; ob += w * (t[0] * cb + t[1] * cr + t[4]); or += w * (t[2] * cb + t[3] * cr + t[5]); }
-          ob /= ws; or /= ws;
-          let r = 1.403 * or, g = -.344 * ob - .714 * or, b = 1.773 * ob, s = 1;
-          for (const v of [r, g, b]) { if (Y + v > 255) s = Math.min(s, (255 - Y) / v); else if (Y + v < 0) s = Math.min(s, -Y / v); }
-          D[i] = Y + r * s; D[i + 1] = Y + g * s; D[i + 2] = Y + b * s;
-        }
+        const mp = mapper(id, n), out = new ImageData(new Uint8ClampedArray(src.data), src.width, src.height), D = out.data;
+        for (let i = 0; i < D.length; i += 4) { const v = mp(D[i], D[i + 1], D[i + 2]); D[i] = v[0]; D[i + 1] = v[1]; D[i + 2] = v[2]; }
         const c = document.createElement('canvas'); c.width = out.width; c.height = out.height; c.getContext('2d').putImageData(out, 0, 0); done(c.toDataURL('image/jpeg', .88));
       };
       if (pxCache[id]) return go(pxCache[id]);
@@ -76,6 +83,52 @@
       im.onerror = () => done(img(id)); im.src = img(id);
     });
   }
+
+  // ---------- live card: real layout with the typed name and chosen colours ----------
+  const CPROPS = ['color', 'backgroundColor', 'backgroundImage', 'borderTopColor', 'borderRightColor', 'borderBottomColor', 'borderLeftColor', 'boxShadow', 'textShadow', 'outlineColor', 'textDecorationColor', 'fill', 'stroke'];
+  function livePaint(doc, id, n) {
+    if (!doc || !doc.body) return; const mp = n && PAL[n - 1] ? mapper(id, n) : null, win = doc.defaultView;
+    doc.body.querySelectorAll('*').forEach(el => {
+      if (el.tagName === 'STYLE' || el.tagName === 'IMG' || el.classList.contains('ph') || el.closest('.qr')) return;
+      if (!el._o) { const cs = win.getComputedStyle(el); el._o = {}; CPROPS.forEach(p => { const v = cs[p]; if (v && v.indexOf('rgb') >= 0 && !(p === 'backgroundImage' && v.indexOf('url(') >= 0)) el._o[p] = v; }); }
+      for (const p in el._o) el.style[p] = mp ? el._o[p].replace(/rgba?\(([^)]+)\)/g, (m, a) => { const q = a.split(/[\s,\/]+/).filter(Boolean).map(parseFloat); if (q.length > 3 && q[3] === 0) return m; const v = mp(q[0], q[1], q[2]); return q.length > 3 ? `rgba(${Math.round(v[0])},${Math.round(v[1])},${Math.round(v[2])},${q[3]})` : `rgb(${Math.round(v[0])},${Math.round(v[1])},${Math.round(v[2])})`; }) : el._o[p];
+    });
+    const pg = doc.querySelector('.page'); if (pg) doc.body.style.background = win.getComputedStyle(pg).backgroundColor;
+  }
+  function liveName(doc, id, who) {
+    const nm = (window.DNAME || {})[id]; if (!doc || !doc.body || !nm) return false;
+    let first = '', last = '', nick = '';
+    const one = String(who || '').split(/[,;&\n]| and /i)[0].trim().slice(0, 28), q = one.match(/["“'‘]([^"”'’]{1,16})["”'’]/);
+    if (q) nick = q[1].trim(); const parts = one.replace(/["“'‘][^"”'’]*["”'’]/, ' ').replace(/[^\p{L}\p{M}.\- ]/gu, '').trim().split(/\s+/).filter(Boolean);
+    first = parts[0] || ''; last = parts.slice(1).join(' ');
+    const escR = x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), like = (src, t) => src === src.toUpperCase() && /[A-Z]/.test(src) ? t.toUpperCase() : src === src.toLowerCase() ? t.toLowerCase() : t;
+    const re = new RegExp(`(^|[^A-Za-z])(${escR(nm[0])})((?:\\s+["“][^"”]*["”])?)${nm[1] ? `(\\s+${escR(nm[1])})?` : '()'}(?![A-Za-z])`, 'gi');
+    const reNick = nm[2] ? new RegExp(`(["“])${escR(nm[2])}(["”])`, 'gi') : null;
+    const w = doc.createTreeWalker(doc.body, NodeFilter.SHOW_TEXT); let t;
+    while ((t = w.nextNode())) {
+      if (t.parentNode && t.parentNode.tagName === 'STYLE') continue;
+      if (t._o == null) t._o = t.nodeValue; let v = t._o;
+      if (first) {
+        v = v.replace(re, (m, pre, f, nk, l) => pre + like(f, first) + (nk && nick ? nk.replace(/(["“])[^"”]*(["”])/, (x, a, b) => a + like(nk.replace(/[\s"“”]/g, ''), nick) + b) : nk) + (l ? (last ? ' ' + like(l.trim(), last) : '') : ''));
+        if (reNick && nick) v = v.replace(reNick, (m, a, b) => a + like(nm[2], nick) + b);
+      }
+      if (t.nodeValue !== v) t.nodeValue = v;
+    }
+    return true;
+  }
+  function liveCard(box, id, onready) {
+    const fr = document.createElement('iframe'); fr.title = 'Live card preview'; fr.setAttribute('scrolling', 'no'); fr.tabIndex = -1;
+    const fit = () => { const w = box.clientWidth; if (w) fr.style.transform = `scale(${w / 794})`; };
+    fetch(`cards/${id}.html`).then(r => { if (!r.ok) throw 0; return r.text(); }).then(html => {
+      if (!box.isConnected) return;
+      fr.onload = () => { const doc = fr.contentDocument; if (!doc || !doc.querySelector('.page')) return; fit();
+        const show = () => { if (!box.isConnected) return; onready(doc); box.classList.add('on'); };
+        (doc.fonts && doc.fonts.ready ? Promise.race([doc.fonts.ready, new Promise(r => setTimeout(r, 2500))]) : Promise.resolve()).then(show, show); };
+      fr.srcdoc = `<!doctype html><html><head><meta charset="utf-8"><base href="${new URL('cards/', location.href.split('#')[0]).href}"><link rel="stylesheet" href="card.css"></head><body>${html}</body></html>`;
+      box.appendChild(fr); if (window.ResizeObserver) new ResizeObserver(fit).observe(box); else window.addEventListener('resize', fit);
+    }).catch(() => {});
+  }
+  const surprise = () => { const ds = window.DESIGNS, d = ds[Math.floor(Math.random() * ds.length)]; location.hash = `#design-${d.id}.p${1 + Math.floor(Math.random() * PAL.length)}`; };
 
   // ---------- pricing ----------
   const tierText = () => C.priceTiers.slice().reverse().map((t, i, arr) => `${arr[i + 1] ? t.from + '–' + (arr[i + 1].from - 1) : t.from + '+'} card${t.from === 1 && arr[i + 1] && arr[i + 1].from === 2 ? '' : 's'}: ${rs(t.price)} each`).join(' · ');
@@ -114,6 +167,16 @@
         <div class="stack"><img src="${img('006')}" alt=""><img src="${img('026')}" alt=""><img src="${img('066')}" alt=""></div>
       </div>
     </div>
+    <section class="alive"><div class="wrap"><div class="alivegrid">
+      <div class="reelbox"><video id="herov" src="media/hero.mp4" poster="media/hero.jpg" muted loop playsinline preload="none"></video><a class="reelcta" href="#videos">▶ Watch with sound</a></div>
+      <div>
+        <div class="kick">See it before you order</div>
+        <h2 style="margin-top:6px">Type a name. Pick your colours.<br>Watch the card change.</h2>
+        <p class="lead">Open any design, type your friend's name and tap through 30 colour palettes. The card updates in front of you, before you spend a rupee.</p>
+        <p class="mt"><a class="btn" href="#design-001">Try it on a design</a> &nbsp; <button type="button" class="btn ghost" id="sup0">🎲 Surprise me</button></p>
+        <div class="scanbox mt"><div id="scanqr"></div><div><b>Scan me</b><p class="muted" style="font-size:14px;margin-top:4px">Point your phone camera here. This is what your friend sees when they scan the QR on their card.</p><a class="linkbtn" href="#play-001" style="padding-left:0">On your phone already? Tap to play</a></div></div>
+      </div>
+    </div></div></section>
     <section><div class="wrap">
       <h2>How it works</h2>
       <img src="media/how.webp" alt="How Glasstory works: pick a design, send stories, add a QR voice video, get your glass card on a stand" class="howanim">
@@ -158,6 +221,9 @@
       <div><div class="kick">Also from our plant</div><h2 style="color:#fff">Printed glass, any size</h2><p>Museum-style placards, clinic walls, menus, signage and wall art. Toughened in our own plant for larger pieces.</p></div>
       <a class="btn" href="#printed-glass">Explore printed glass</a>
     </div></div></section>`;
+    $('#sup0').onclick = surprise;
+    try { const q = qrcode(0, 'M'); q.addData(`${location.href.split('#')[0]}#play-001`); q.make(); $('#scanqr').innerHTML = q.createImgTag(4, 8, 'Scan to play a sample QR video'); } catch (e) {}
+    const hv = $('#herov'); if (hv) { const go = () => hv.play().catch(() => {}); if (window.IntersectionObserver) new IntersectionObserver((es, ob) => { if (es[0].isIntersecting) { go(); ob.disconnect(); } }, { threshold: .25 }).observe(hv); else go(); }
   }
 
   const ILL = () => `<div class="illnote"><b>These are sample illustrations.</b> The faces, names and stories shown are made up. On your cards we use the real photos and words you send us.</div>`;
@@ -168,7 +234,7 @@
   function designs(tslug) {
     let theme = THEMES.find(t => slugify(t) === tslug) || 'All', term = '';
     app.innerHTML = `<div class="wrap"><section>
-      <h2>Over 100 designs</h2><p class="muted">Every design works for anyone, in any content style, and can be recoloured to your wedding palette. Like parts of two or three designs? Open one and mix in the others. Have something else in mind? Start with "Your own reference".</p>
+      <h2>Over 100 designs <button type="button" class="btn ghost" id="sup2" style="font-size:14px;padding:8px 14px;vertical-align:middle;margin-left:8px">🎲 Surprise me</button></h2><p class="muted">Every design works for anyone, in any content style, and can be recoloured to your wedding palette. Like parts of two or three designs? Open one and mix in the others. Have something else in mind? Start with "Your own reference".</p>
       ${ILL()}
       <div class="chips" id="chips"></div>
       <input class="search" id="q" placeholder="Search: cricket, royal, newspaper, neon…">
@@ -180,6 +246,7 @@
     };
     $('#chips').onclick = e => { const t = e.target.dataset.t; if (t) { theme = t; draw(); } };
     $('#q').oninput = e => { term = e.target.value.toLowerCase().trim(); draw(); };
+    $('#sup2').onclick = surprise;
     draw();
   }
 
@@ -187,18 +254,20 @@
     return `<div class="qty" data-q="${name}"><button type="button" data-d="-1">−</button><input inputmode="numeric" name="${name}" value="${val}" data-min="${min}"><button type="button" data-d="1">+</button></div>`;
   }
 
-  function design(id, editIndex) {
+  function design(rid, editIndex) {
+    const [id, urlPal] = String(rid).split('.p');
     const d = D.find(x => x.id === id); if (!d) return notFound();
     const it = editIndex != null ? JSON.parse(JSON.stringify(cart[editIndex])) :
-      { design: id, qty: 1, size: C.sizes[0].id, qr: 'none', finish: 'clear', mix: [], parts: {}, changes: '', style: STYLES[0], lang: 'English', colours: '', addons: {}, notes: '' };
+      { design: id, qty: 1, size: C.sizes[0].id, qr: 'none', finish: 'clear', mix: [], parts: {}, changes: '', style: STYLES[0], lang: 'English', colours: '', addons: {}, notes: '', palette: PAL[+urlPal - 1] ? +urlPal : '' };
     it.mix = it.mix || []; it.parts = it.parts || {}; it.size = it.size || C.sizes[0].id; it.changes = it.changes || '';
     app.innerHTML = `<div class="wrap"><div class="cust">
-      <div class="preview"><div class="illwrap"><img src="${img(id)}" alt="${esc(d.name)}"><span class="illtag">Sample illustration</span></div>${d.ref ? '' : ILL()}${SV.has(id) ? `<div class="svid"><div class="kick">Sample QR video for this design</div><video src="media/sv/${id}.mp4?v=2" controls playsinline preload="none" poster="${img(id)}"></video><p class="muted" style="font-size:13px">Sample with a demo narrator voice. Your real video uses your own photos and your own voice recording.</p></div>` : ''}<p class="muted mt" style="font-size:14px">${d.ref ? 'Your design is made from scratch, inspired by the screenshot you send us.' : ''}</p></div>
+      <div class="preview"><div class="illwrap"><img src="${img(id)}" alt="${esc(d.name)}"><div class="live" id="live"></div><span class="illtag">Sample illustration</span></div>
+        <div class="pvact"><button type="button" class="btn ghost" id="shr">Share this design</button><button type="button" class="btn ghost" id="sup">🎲 Surprise me</button></div>${d.ref ? '' : ILL()}${SV.has(id) ? `<div class="svid"><div class="kick">Sample QR video for this design</div><video src="media/sv/${id}.mp4?v=2" controls playsinline preload="none" poster="${img(id)}"></video><p class="muted" style="font-size:13px">Sample with a demo narrator voice. Your real video uses your own photos and your own voice recording.</p></div>` : ''}<p class="muted mt" style="font-size:14px">${d.ref ? 'Your design is made from scratch, inspired by the screenshot you send us.' : ''}</p></div>
       <form id="f">
         <div class="kick">${d.ref ? 'Custom design' : `Design ${d.id} · ${esc(d.theme)}`}</div>
         <h2>${esc(d.name)}</h2>
         <p class="muted">Matching QR video style: ${esc(d.video)}</p>
-        <div class="field"><label>Who is this design for? (names)</label><input type="text" name="who" value="${esc(it.who || '')}" placeholder="e.g. Rohan, or Rohan &amp; Karan"><div class="hint">Helps us match each person's photos and stories to the right design.</div></div>
+        <div class="field"><label>${(window.DNAME || {})[id] ? '✨ Type their name and watch the card change' : 'Who is this design for? (names)'}</label><input type="text" name="who" value="${esc(it.who || '')}" placeholder="e.g. Rohan Mehta, or Rohan, Karan, Dev" autocomplete="off"><div class="hint">${(window.DNAME || {})[id] ? 'The preview shows the first name you type. The stories are samples; your card carries your own. For several people, separate names with commas.' : "Helps us match each person's photos and stories to the right design."}</div></div>
         <div class="field"><label>Number of cards in this design</label>${stepper('qty', it.qty, 1)}<div class="hint">Price per card depends on the total cards in your whole order: ${tierText()}${grpText()}. Different design for each person? Add each design with its own number of cards; they all count towards the total.</div></div>
         ${C.sizes.length > 1 ? `<div class="field"><span class="flabel">Card size</span><div class="opts">
           ${C.sizes.map(z => `<label class="opt ${it.size === z.id ? 'on' : ''}"><input type="radio" name="size" value="${z.id}" ${it.size === z.id ? 'checked' : ''}>${esc(z.name)}<span class="price">${z.price ? '+ ' + rs(z.price) + ' / card' : 'included'}</span></label>`).join('')}
@@ -244,7 +313,14 @@
     let palSeq = 0;
     const showPal = async n => { const my = ++palSeq; it.palette = n || '';
       f.querySelectorAll('.sw').forEach(b => b.classList.toggle('on', +b.dataset.p === (n || 0))); $('#swname').textContent = n ? palLabel(n) : 'Original colours';
-      if (d.ref) return; const url = await recolour(id, n); if (my !== palSeq) return; const big = $('.cust .preview .illwrap img'); if (big) big.src = url; $('#swthumb').src = url; };
+      if (d.ref) return; livePaint(liveDoc, id, n); const url = await recolour(id, n); if (my !== palSeq) return; const big = $('.cust .preview .illwrap img'); if (big) big.src = url; $('#swthumb').src = url; };
+    let liveDoc = null;
+    if (!d.ref) liveCard($('#live'), id, doc => { liveDoc = doc; liveName(doc, id, f.who.value); livePaint(doc, id, +it.palette || 0); });
+    f.who.addEventListener('input', () => liveName(liveDoc, id, f.who.value));
+    $('#sup').onclick = surprise;
+    $('#shr').onclick = async () => { const url = `${location.href.split('#')[0]}#design-${id}${it.palette ? '.p' + it.palette : ''}`, text = `Look at this Glasstory design: ${d.name}`;
+      try { if (navigator.share) { await navigator.share({ title: 'Glasstory', text, url }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+      try { await navigator.clipboard.writeText(url); toast('Link copied. Paste it in your group chat.'); } catch (e) { prompt('Copy this link:', url); } };
     f.addEventListener('click', e => { const b = e.target.closest('.sw'); if (b) showPal(+b.dataset.p); });
     if (it.palette) showPal(+it.palette);
     let lastPool = [id, ...it.mix].join(',');
@@ -729,6 +805,15 @@
     draw();
   }
 
+  function play(id) {
+    if (!SV.has(id)) id = '001'; const d = D.find(x => x.id === id);
+    app.innerHTML = `<div class="wrap"><section style="max-width:460px;margin:0 auto;text-align:center">
+      <div class="kick">Sample QR video · ${esc(d.name)}</div><h2 style="margin:6px 0 12px">This is what they see when they scan their card</h2>
+      <video class="playv" src="media/sv/${id}.mp4?v=2" poster="${img(id)}" controls playsinline preload="metadata"></video>
+      <p class="muted mt" style="font-size:14px">Sample with a demo narrator voice. Your real video uses your own photos and your own voice recording.</p>
+      <p class="mt"><a class="btn" href="#design-${id}">Make this card yours</a> &nbsp; <a class="btn ghost" href="#designs">See all designs</a></p></section></div>`;
+  }
+
   function notFound() { app.innerHTML = `<div class="wrap"><section><h2>Page not found</h2><p class="mt"><a class="btn" href="#home">Home</a></p></section></div>`; }
 
   // ---------- router ----------
@@ -751,6 +836,7 @@
     else if (h === 'faq') faq();
     else if (h === 'printed-glass') printed();
     else if (m('quote-') != null) quote(m('quote-'));
+    else if (m('play-') != null) play(m('play-'));
     else if (h === 'admin') admin();
     else if (m('proof-') != null) proof(m('proof-'));
     else if (m('aproof-') != null) aproof(m('aproof-'));

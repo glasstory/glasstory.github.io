@@ -1,0 +1,47 @@
+@font-face{font-family:Anton;src:url(fonts/Anton.woff) format("woff");font-display:swap}
+@font-face{font-family:Bebas;src:url(fonts/Bebas.woff) format("woff");font-display:swap}
+@font-face{font-family:Oswald;src:url(fonts/Oswald.woff) format("woff");font-display:swap}
+@font-face{font-family:Caveat;src:url(fonts/Caveat.woff) format("woff");font-display:swap}
+@font-face{font-family:Marker;src:url(fonts/Marker.woff) format("woff");font-display:swap}
+@font-face{font-family:Pixel;src:url(fonts/Pixel.woff) format("woff");font-display:swap}
+@font-face{font-family:VT;src:url(fonts/VT.woff) format("woff");font-display:swap}
+@font-face{font-family:Bangers;src:url(fonts/Bangers.woff) format("woff");font-display:swap}
+@font-face{font-family:Alfa;src:url(fonts/Alfa.woff) format("woff");font-display:swap}
+@font-face{font-family:Archivo;src:url(fonts/Archivo.woff) format("woff");font-display:swap}
+@font-face{font-family:Pinyon;src:url(fonts/Pinyon.woff) format("woff");font-display:swap}
+@font-face{font-family:OldStd;src:url(fonts/OldStd.woff) format("woff");font-display:swap}
+@font-face{font-family:OldStdB;src:url(fonts/OldStdB.woff) format("woff");font-display:swap}
+@font-face{font-family:Inter;src:url(fonts/Inter.woff) format("woff");font-display:swap}
+@font-face{font-family:InterB;src:url(fonts/InterB.woff) format("woff");font-display:swap}
+@font-face{font-family:DMSerif;src:url(fonts/DMSerif.woff) format("woff");font-display:swap}
+@font-face{font-family:Righteous;src:url(fonts/Righteous.woff) format("woff");font-display:swap}
+@font-face{font-family:Fraktur;src:url(fonts/Fraktur.woff) format("woff");font-display:swap}
+@font-face{font-family:Cinzel;src:url(fonts/Cinzel.woff) format("woff");font-display:swap}
+@font-face{font-family:Corm;src:url(fonts/Corm.woff) format("woff");font-display:swap}
+@font-face{font-family:Vibes;src:url(fonts/Vibes.woff) format("woff");font-display:swap}
+@font-face{font-family:Mono;src:url(fonts/Mono.woff) format("woff");font-display:swap}
+@font-face{font-family:Playfair;src:url(fonts/Playfair.woff) format("woff");font-display:swap}
+@font-face{font-family:Elite;src:url(fonts/Elite.woff) format("woff");font-display:swap}
+@font-face{font-family:Monoton;src:url(fonts/Monoton.woff) format("woff");font-display:swap}
+@font-face{font-family:Shrikhand;src:url(fonts/Shrikhand.woff) format("woff");font-display:swap}
+@font-face{font-family:BlackOps;src:url(fonts/BlackOps.woff) format("woff");font-display:swap}
+@font-face{font-family:Orbitron;src:url(fonts/Orbitron.woff) format("woff");font-display:swap}
+@font-face{font-family:Lobster;src:url(fonts/Lobster.woff) format("woff");font-display:swap}
+@font-face{font-family:Abril;src:url(fonts/Abril.woff) format("woff");font-display:swap}
+@font-face{font-family:Bowlby;src:url(fonts/Bowlby.woff) format("woff");font-display:swap}
+@font-face{font-family:Courier;src:url(fonts/Courier.woff) format("woff");font-display:swap}
+@font-face{font-family:Rye;src:url(fonts/Rye.woff) format("woff");font-display:swap}
+html,body{margin:0;overflow:hidden;background:#fff}
+
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,sans-serif}
+.page{width:210mm;height:297mm;position:relative;overflow:hidden;page-break-after:always}
+.stand{position:absolute;left:0;right:0;bottom:0;height:12mm;border-top:.3mm dashed rgba(128,128,128,.6)}
+.stand:after{content:"STAND ZONE · 12 MM";position:absolute;right:6mm;bottom:3mm;font:6pt Inter;color:rgba(128,128,128,.9);letter-spacing:.5pt}
+.ph{background:url(sil.svg) center/cover #999}
+.qr{background:#fff;padding:1.3mm;position:relative}.qr img{width:100%;display:block}
+.qr:after{content:"OPTIONAL ADD-ON";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#16243d;color:#fff;font:5.5pt Inter;letter-spacing:.8pt;padding:.5mm 1.5mm;white-space:nowrap}
+.a{position:absolute}
+.fx{display:flex}
+*{mix-blend-mode:normal!important;background-blend-mode:normal!important}.ph{filter:none!important}
+*{filter:none!important}
