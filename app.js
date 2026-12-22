@@ -179,7 +179,7 @@
         <div>
           <div class="kick">Personalised glass keepsakes · ${esc(C.city)}</div>
           <h1>Your squad's stories,<br>printed on glass.</h1>
-          <p class="lead">${esc(C.tagline)} A card for every groomsman, bridesmaid, cousin or teammate, with their own stories, photo and an optional QR video. Over 100 designs, mix your favourites, or send us a screenshot of something you love. Made to order.</p>
+          <p class="lead">${esc(C.tagline)} A card for every groomsman, bridesmaid, cousin or teammate, with their own stories, photo and an optional QR video. Over 200 designs, mix your favourites, or send us a screenshot of something you love. Made to order.</p>
           <a class="btn" href="#designs">Choose a design</a> &nbsp; <a class="btn ghost" href="#how">How it works</a>
           <p class="muted mt">${tierText()}${grpText()}</p>
         </div>
@@ -212,7 +212,7 @@
         <div><b>Glassmakers, not a print shop</b>From a Bangalore glass family in the trade since 1987. We cut, polish and print every piece in-house.</div>
         <div><b>One of a kind, every card</b>Their real stories, inside jokes and photo. Not a name dropped into a template.</div>
         <div><b>The card can talk</b>An optional QR opens a personal video, made in the same design as the card.</div>
-        <div><b>100+ designs, or your own idea</b>Mix parts of our designs, or send a screenshot you like and we create an original design inspired by it.</div>
+        <div><b>200+ designs, or your own idea</b>Mix parts of our designs, or send a screenshot you like and we create an original design inspired by it.</div>
         <div><b>Easy for planners</b>One coordinator per order. We collect every person's stories and photo through a simple form.</div>
         <div><b>Started as a real gift</b>It began as one groom's gift for his 17 groomsmen. Now we make them for yours.</div>
       </div>
@@ -253,7 +253,7 @@
   function designs(tslug) {
     let theme = THEMES.find(t => slugify(t) === tslug) || 'All', term = '';
     app.innerHTML = `<div class="wrap"><section>
-      <h2>Over 100 designs <button type="button" class="btn ghost" id="sup2" style="font-size:14px;padding:8px 14px;vertical-align:middle;margin-left:8px">🎲 Surprise me</button></h2><p class="muted">Every design works for anyone, in any content style, and can be recoloured to your wedding palette. Like parts of two or three designs? Open one and mix in the others. Have something else in mind? Start with "Your own reference".</p>
+      <h2>Over 200 designs <button type="button" class="btn ghost" id="sup2" style="font-size:14px;padding:8px 14px;vertical-align:middle;margin-left:8px">🎲 Surprise me</button></h2><p class="muted">Every design works for anyone, in any content style, and can be recoloured to your wedding palette. Like parts of two or three designs? Open one and mix in the others. Have something else in mind? Start with "Your own reference".</p>
       ${ILL()}
       <div class="chips" id="chips"></div>
       <input class="search" id="q" placeholder="Search: cricket, royal, newspaper, neon…">
@@ -347,7 +347,7 @@
       const fd = new FormData(f);
       const clamp = (n, m) => Math.min(500, Math.max(m, parseInt(n || 0, 10) || 0));
       it.qty = clamp(fd.get('qty'), 1); it.qr = fd.get('qr'); it.finish = fd.get('finish'); it.size = fd.get('size');
-      const pad = v => { const n = parseInt(String(v || '').trim(), 10); return n >= 1 && n <= 100 ? String(n).padStart(3, '0') : null; };
+      const pad = v => { const n = parseInt(String(v || '').trim(), 10); return n >= 1 && n <= window.DESIGNS.length ? String(n).padStart(3, '0') : null; };
       it.mix = [pad(fd.get('mix0')), pad(fd.get('mix1'))].filter(x => x && x !== id).filter((x, i, a) => a.indexOf(x) === i);
       const pool = [id, ...it.mix]; const parts = {};
       PARTS.forEach((p, k) => { const v = fd.get('part_' + p); parts[p] = lastPool === pool.join(',') ? (pool.includes(v) ? v : (pool.includes(it.parts[p]) ? it.parts[p] : id)) : pool[k % pool.length]; });
@@ -358,7 +358,7 @@
     let partsKey = '';
     const drawParts = () => {
       [0, 1].forEach(k => { const v = f['mix' + k].value.trim(); const n = parseInt(v, 10); const im = $('#mx' + k);
-        if (n >= 1 && n <= 100) { im.src = img(String(n).padStart(3, '0')); im.style.display = 'block'; } else im.style.display = 'none'; });
+        if (n >= 1 && n <= window.DESIGNS.length) { im.src = img(String(n).padStart(3, '0')); im.style.display = 'block'; } else im.style.display = 'none'; });
       const pool = [id, ...it.mix], key = pool.join(',');
       if (key === partsKey) return; partsKey = key;
       $('#parts').innerHTML = it.mix.length ? `<div class="parts">${PARTS.map(p => `<label><span>${p}</span><select name="part_${p}">${pool.map(x => `<option value="${x}" ${it.parts[p] === x ? 'selected' : ''}>from ${x} · ${esc(D.find(d => d.id === x).name)}</option>`).join('')}</select></label>`).join('')}</div>` : '';
@@ -512,7 +512,7 @@
     app.innerHTML = `<div class="wrap"><section style="max-width:820px">
       <h2>How it works</h2>
       <img src="media/how.webp" alt="How Glasstory works" class="howanim"><p><a class="btn ghost" href="#videos">Watch 30 sample QR videos</a></p>
-      <div class="stepbox"><h3>The card</h3><p>A personalised A4 glass card with polished edges, on a solid plywood stand. A4 is the maximum size. Pick from over 100 designs, mix parts of two or three, or send a screenshot and we make an original design from it. Each card carries a title, a photo, up to six short boxes and one main story, in the style you choose.</p><p class="mt"><b>${tierText()}</b>. Order even a single card.</p></div>
+      <div class="stepbox"><h3>The card</h3><p>A personalised A4 glass card with polished edges, on a solid plywood stand. A4 is the maximum size. Pick from over 200 designs, mix parts of two or three, or send a screenshot and we make an original design from it. Each card carries a title, a photo, up to six short boxes and one main story, in the style you choose.</p><p class="mt"><b>${tierText()}</b>. Order even a single card.</p></div>
       <div class="stepbox"><h3>Optional QR video</h3><p><b>QR Voice (+${rs(C.qr.voice)} per card)</b>: a photo slideshow with your recorded voice message.<br><b>QR Mission (+${rs(C.qr.mission)} per card)</b>: a scripted 30–45 second video with photos, clips and effects, behind a personal quiz, plus a private page where the whole group can watch every video. Every video is made in the same design as its card.<br><b>${esc(C.qrVoiceNote)}</b></p></div>
       <div class="stepbox"><h3>Content styles</h3><p>Roast &amp; Stories · Heartfelt · Memory Lane · Superlatives · Family &amp; Elders · or name the boxes yourself. Mix styles in one order if you like.</p></div>
       <div class="stepbox"><h3>Timeline</h3><p>About ${C.leadDays.none} days for cards, ${C.leadDays.voice} with QR Voice, ${C.leadDays.mission} with QR Mission, counted from the day all photos and stories reach us. Order at least five weeks before your event.</p></div>

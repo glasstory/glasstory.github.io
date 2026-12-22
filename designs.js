@@ -598,5 +598,605 @@ window.DESIGNS=[
 "name": "Walk of Fame Star",
 "theme": "TV & Film",
 "video": "Star polish, camera flashes"
+},
+{
+"id": "101",
+"name": "Streaming Profile",
+"theme": "TV & Film",
+"video": "Profile-select screen, \"Continue watching\" row slides in"
+},
+{
+"id": "102",
+"name": "Clapperboard",
+"theme": "TV & Film",
+"video": "Clap, countdown leader, blooper reel"
+},
+{
+"id": "103",
+"name": "Film Festival Laurels",
+"theme": "TV & Film",
+"video": "Laurel wreaths fade in, festival ident, standing ovation"
+},
+{
+"id": "104",
+"name": "Reality Show Finale",
+"theme": "TV & Film",
+"video": "Dramatic sting, spotlight sweep, \"You are safe\" reveal"
+},
+{
+"id": "105",
+"name": "Cooking Show Champion",
+"theme": "TV & Film",
+"video": "Sizzle intro, judges score cards, confetti"
+},
+{
+"id": "106",
+"name": "True Crime Podcast",
+"theme": "TV & Film",
+"video": "Waveform pulse, case-file photos, dramatic narrator"
+},
+{
+"id": "107",
+"name": "Daily Soap Title Card",
+"theme": "TV & Film",
+"video": "Thunder zoom ×3, dramatic turn-to-camera, title swirl"
+},
+{
+"id": "108",
+"name": "End Credits",
+"theme": "TV & Film",
+"video": "Credits roll, post-credit scene tease"
+},
+{
+"id": "109",
+"name": "Movie Rating Card",
+"theme": "TV & Film",
+"video": "Green band trailer card, deep-voice \"In a world…\""
+},
+{
+"id": "110",
+"name": "Cartoon Title Card",
+"theme": "TV & Film",
+"video": "Bouncy theme tune, iris-in, \"That's all folks\" iris-out"
+},
+{
+"id": "111",
+"name": "Vinyl Record",
+"theme": "Music",
+"video": "Needle drop, crackle, record spin"
+},
+{
+"id": "112",
+"name": "Festival Lineup",
+"theme": "Music",
+"video": "Stage lights, crowd roar, lineup names flash"
+},
+{
+"id": "113",
+"name": "Year in Music",
+"theme": "Music",
+"video": "Story-style slides, big numbers count up"
+},
+{
+"id": "114",
+"name": "Album Cover",
+"theme": "Music",
+"video": "Cover zoom, beat drop, lyric captions"
+},
+{
+"id": "115",
+"name": "Backstage Pass",
+"theme": "Music",
+"video": "Lanyard swing, stage door opens, soundcheck"
+},
+{
+"id": "116",
+"name": "DJ Night Flyer",
+"theme": "Music",
+"video": "Strobe flashes, bass drop, flyer spins in"
+},
+{
+"id": "117",
+"name": "Sheet Music",
+"theme": "Music",
+"video": "Notes appear one by one, piano melody"
+},
+{
+"id": "118",
+"name": "FM Radio",
+"theme": "Music",
+"video": "Dial sweep, static, jingle, RJ shout-out"
+},
+{
+"id": "119",
+"name": "League Trading Card",
+"theme": "Sports",
+"video": "Card flip, holographic shine, stats count up"
+},
+{
+"id": "120",
+"name": "Transfer Announcement",
+"theme": "Sports",
+"video": "\"Here we go!\" stinger, contract signing, scarf reveal"
+},
+{
+"id": "121",
+"name": "Kabaddi Raid Card",
+"theme": "Sports",
+"video": "Raid chant \"kabaddi kabaddi\", bonus-point graphic, crowd roar"
+},
+{
+"id": "122",
+"name": "Golf Scorecard",
+"theme": "Sports",
+"video": "Tee-off swing, polite clap, leaderboard flip"
+},
+{
+"id": "123",
+"name": "Olympic Podium",
+"theme": "Sports",
+"video": "Anthem swell, flag raise, medal bite"
+},
+{
+"id": "124",
+"name": "Sports Back Page",
+"theme": "Sports",
+"video": "Presses roll, headline slams in, photo flash"
+},
+{
+"id": "125",
+"name": "Gym Membership",
+"theme": "Sports",
+"video": "Barbell clank, rep counter, flex freeze-frame"
+},
+{
+"id": "126",
+"name": "Swim Meet Results",
+"theme": "Sports",
+"video": "Starting beep, splash, lane graphic touch-pad finish"
+},
+{
+"id": "127",
+"name": "Badminton League",
+"theme": "Sports",
+"video": "Shuttle smash slow-mo, scoreboard tick, racket spin"
+},
+{
+"id": "128",
+"name": "Fantasy League Captain",
+"theme": "Sports",
+"video": "App notification pop, captain armband, points tally"
+},
+{
+"id": "129",
+"name": "Boarding Pass",
+"theme": "Travel",
+"video": "Airport chime, pass scans, take-off"
+},
+{
+"id": "130",
+"name": "Passport Page",
+"theme": "Travel",
+"video": "Stamp thuds, page turn, world map route"
+},
+{
+"id": "131",
+"name": "Luggage Tag",
+"theme": "Travel",
+"video": "Conveyor belt, tag flips, suitcase zips"
+},
+{
+"id": "132",
+"name": "Metro Map",
+"theme": "Travel",
+"video": "Line draws station to station, announcement chime"
+},
+{
+"id": "133",
+"name": "Pocket Travel Guide",
+"theme": "Travel",
+"video": "Book opens, map pins drop, \"top 5 things\" list"
+},
+{
+"id": "134",
+"name": "Visa Stamps",
+"theme": "Travel",
+"video": "Rapid-fire stamps, suitcase stickers"
+},
+{
+"id": "135",
+"name": "Departures Board",
+"theme": "Travel",
+"video": "Split-flap letters clatter, final call announcement"
+},
+{
+"id": "136",
+"name": "Compass & Coordinates",
+"theme": "Travel",
+"video": "Compass needle settles, coordinates type out, map zoom"
+},
+{
+"id": "137",
+"name": "Summit Certificate",
+"theme": "Travel",
+"video": "Wind howl, flag plant, drone pull-back"
+},
+{
+"id": "138",
+"name": "Cab Ride Receipt",
+"theme": "Travel",
+"video": "Map route animates, driver rating stars fill"
+},
+{
+"id": "139",
+"name": "Employee ID Badge",
+"theme": "Work & Tech",
+"video": "Badge swipe beep, office door opens, desk tour"
+},
+{
+"id": "140",
+"name": "Professional Profile",
+"theme": "Work & Tech",
+"video": "Profile scroll, endorsements pop, \"Open to celebrate\" ring"
+},
+{
+"id": "141",
+"name": "App Store Listing",
+"theme": "Work & Tech",
+"video": "App icon bounce, \"GET\" button tap, 5-star reviews scroll"
+},
+{
+"id": "142",
+"name": "Chat Screenshot",
+"theme": "Work & Tech",
+"video": "Typing dots, message bubbles pop one by one, double blue ticks"
+},
+{
+"id": "143",
+"name": "System Alert",
+"theme": "Work & Tech",
+"video": "Error chime, dialog shake, \"OK\" click"
+},
+{
+"id": "144",
+"name": "Software Update",
+"theme": "Work & Tech",
+"video": "Progress bar fills, restart chime, release notes"
+},
+{
+"id": "145",
+"name": "Search Results",
+"theme": "Work & Tech",
+"video": "Typing in the search bar, results cascade, \"Did you mean…\""
+},
+{
+"id": "146",
+"name": "Calendar Invite",
+"theme": "Work & Tech",
+"video": "Notification slide-in, \"Accept\" tap, confetti"
+},
+{
+"id": "147",
+"name": "Code Terminal",
+"theme": "Work & Tech",
+"video": "Cursor blink, commands type out, green \"PASS\""
+},
+{
+"id": "148",
+"name": "Lock Screen",
+"theme": "Work & Tech",
+"video": "Phone wakes, notifications stack, swipe to unlock"
+},
+{
+"id": "149",
+"name": "Pizza Box",
+"theme": "Food",
+"video": "Box lid opens, steam rises, slice pull"
+},
+{
+"id": "150",
+"name": "Masala Packet",
+"theme": "Food",
+"video": "Packet tear, spices burst in slow-mo, sizzling tadka"
+},
+{
+"id": "151",
+"name": "Reserve Bottle Label",
+"theme": "Food",
+"video": "Cork pop, pour, clink"
+},
+{
+"id": "152",
+"name": "Ice Cream Parlour",
+"theme": "Food",
+"video": "Scoop drop, sprinkle rain, bell ding"
+},
+{
+"id": "153",
+"name": "Delivery Rating",
+"theme": "Food",
+"video": "Scooter zips in, doorbell, five stars fill"
+},
+{
+"id": "154",
+"name": "Bakery Box",
+"theme": "Food",
+"video": "Ribbon untie, lid lift, candle blow"
+},
+{
+"id": "155",
+"name": "Chocolate Bar",
+"theme": "Food",
+"video": "Foil peel, snap, golden ticket reveal"
+},
+{
+"id": "156",
+"name": "Thali Platter",
+"theme": "Food",
+"video": "Katoris land one by one, ghee drizzle, \"aur lo!\""
+},
+{
+"id": "157",
+"name": "Pickle Jar Label",
+"theme": "Food",
+"video": "Jar lid twist, tangy \"khatta\" wink, grandma's kitchen pan"
+},
+{
+"id": "158",
+"name": "Street Food Cart",
+"theme": "Food",
+"video": "Cart bell, puri crack, \"bhaiya ek aur\" chorus"
+},
+{
+"id": "159",
+"name": "Truck Art",
+"theme": "Indian Culture",
+"video": "Horn \"pom-pom\", tassels swing, highway at dusk"
+},
+{
+"id": "160",
+"name": "Matchbox Label",
+"theme": "Indian Culture",
+"video": "Match strike, flame flicker, vintage print texture"
+},
+{
+"id": "161",
+"name": "Shubh Vivah Card",
+"theme": "Indian Culture",
+"video": "Shehnai, marigold garlands drop, diya glow"
+},
+{
+"id": "162",
+"name": "Block Print",
+"theme": "Indian Culture",
+"video": "Wooden block stamps repeat, indigo dye spreads"
+},
+{
+"id": "163",
+"name": "Warli Art",
+"theme": "Indian Culture",
+"video": "Stick figures dance in a circle, tarpa pipe music"
+},
+{
+"id": "164",
+"name": "Brass Plaque",
+"theme": "Indian Culture",
+"video": "Temple bell rings, incense curl, brass shine sweep"
+},
+{
+"id": "165",
+"name": "Garba Night Pass",
+"theme": "Indian Culture",
+"video": "Dandiya clicks, dhol build-up, twirl in slow-mo"
+},
+{
+"id": "166",
+"name": "Station Name Board",
+"theme": "Indian Culture",
+"video": "Train horn, platform announcement, chai-wallah call"
+},
+{
+"id": "167",
+"name": "Wall Calendar",
+"theme": "Indian Culture",
+"video": "Calendar page tears off, festival dates circle in red"
+},
+{
+"id": "168",
+"name": "Paan Shop Sign",
+"theme": "Indian Culture",
+"video": "Radio crackle, paan fold, \"kya haal hai boss\""
+},
+{
+"id": "169",
+"name": "Botanical Wreath",
+"theme": "Elegant & Heartfelt",
+"video": "Leaves grow around the frame, soft piano"
+},
+{
+"id": "170",
+"name": "Gold Monogram",
+"theme": "Elegant & Heartfelt",
+"video": "Gold foil shimmer sweep, initial draws itself"
+},
+{
+"id": "171",
+"name": "Marble & Gold",
+"theme": "Elegant & Heartfelt",
+"video": "Gold veins trace through marble, light bloom"
+},
+{
+"id": "172",
+"name": "Line Art Portrait",
+"theme": "Elegant & Heartfelt",
+"video": "Single line draws the portrait, minimal strings"
+},
+{
+"id": "173",
+"name": "Midnight Vow",
+"theme": "Elegant & Heartfelt",
+"video": "Stars appear, shooting star, hushed voiceover"
+},
+{
+"id": "174",
+"name": "Handwritten Note",
+"theme": "Elegant & Heartfelt",
+"video": "Pen scratches, ink dries, paper fold"
+},
+{
+"id": "175",
+"name": "Pressed Flowers",
+"theme": "Elegant & Heartfelt",
+"video": "Petals press into the page, herbarium labels write on"
+},
+{
+"id": "176",
+"name": "Royal Crest",
+"theme": "Elegant & Heartfelt",
+"video": "Trumpet fanfare, banner unfurls, wax seal press"
+},
+{
+"id": "177",
+"name": "Minimal Quote",
+"theme": "Elegant & Heartfelt",
+"video": "Words fade in one at a time, silence, one piano note"
+},
+{
+"id": "178",
+"name": "Blush Arch",
+"theme": "Elegant & Heartfelt",
+"video": "Arches slide in, soft focus, harp"
+},
+{
+"id": "179",
+"name": "Swiss Grid",
+"theme": "Design Styles",
+"video": "Grid lines snap, type slides on rails, metronome tick"
+},
+{
+"id": "180",
+"name": "Vaporwave",
+"theme": "Design Styles",
+"video": "Sunset grid scroll, synth pad, glitch bars"
+},
+{
+"id": "181",
+"name": "Newspaper Front Page",
+"theme": "Design Styles",
+"video": "Printing press, paper lands on doorstep, headline zoom"
+},
+{
+"id": "182",
+"name": "Collage Zine",
+"theme": "Design Styles",
+"video": "Scissors snip, tape rips, cut-outs drop in stop-motion"
+},
+{
+"id": "183",
+"name": "Gradient Mesh",
+"theme": "Design Styles",
+"video": "Colours morph like liquid, soft ambient pad"
+},
+{
+"id": "184",
+"name": "Neo-Brutal Stickers",
+"theme": "Design Styles",
+"video": "Stickers slap on with a thud, hard shadows pop"
+},
+{
+"id": "185",
+"name": "Mid-Century Modern",
+"theme": "Design Styles",
+"video": "Boomerang shapes drift, upright bass walk, starburst clock"
+},
+{
+"id": "186",
+"name": "Halftone Comic Panel",
+"theme": "Design Styles",
+"video": "Panel-by-panel zoom, \"POW!\" stingers, page flip"
+},
+{
+"id": "187",
+"name": "Floppy Disk",
+"theme": "Nostalgia",
+"video": "Disk drive whirr, \"It is now safe to turn off…\" chime"
+},
+{
+"id": "188",
+"name": "Polaroid Wall",
+"theme": "Nostalgia",
+"video": "Shutter click, photo develops, fairy lights twinkle"
+},
+{
+"id": "189",
+"name": "Pocket Console",
+"theme": "Nostalgia",
+"video": "8-bit start-up jingle, pixel sprite jumps, \"PRESS START\""
+},
+{
+"id": "190",
+"name": "VHS Tape",
+"theme": "Nostalgia",
+"video": "Tracking lines wobble, \"PLAY ▶\" overlay, tape rewind squeal"
+},
+{
+"id": "191",
+"name": "Slam Book Page",
+"theme": "Nostalgia",
+"video": "Glitter pen writes, stickers stick, page flips"
+},
+{
+"id": "192",
+"name": "Desktop 98",
+"theme": "Nostalgia",
+"video": "Start-up chime, windows open one by one, pixel hourglass"
+},
+{
+"id": "193",
+"name": "Classic Phone SMS",
+"theme": "Nostalgia",
+"video": "Monophonic ringtone, keypad beeps, \"1 message received\""
+},
+{
+"id": "194",
+"name": "School ID & Timetable",
+"theme": "Nostalgia",
+"video": "School bell, chalk on board, uniform tie adjust"
+},
+{
+"id": "195",
+"name": "Wanted Poster",
+"theme": "Games & Fantasy",
+"video": "Saloon doors swing, tumbleweed, whip-crack title"
+},
+{
+"id": "196",
+"name": "Tarot Card",
+"theme": "Games & Fantasy",
+"video": "Card flips, candle flicker, mystical chime"
+},
+{
+"id": "197",
+"name": "Wizard School Letter",
+"theme": "Games & Fantasy",
+"video": "Owl hoot, wax seal cracks, letter unfolds itself"
+},
+{
+"id": "198",
+"name": "Quest Scroll",
+"theme": "Games & Fantasy",
+"video": "Scroll unrolls, quest-accepted chime, XP bar fills"
+},
+{
+"id": "199",
+"name": "Bingo Card",
+"theme": "Games & Fantasy",
+"video": "Balls tumble, dabber stamps, \"BINGO!\" shout"
+},
+{
+"id": "200",
+"name": "Title Deed",
+"theme": "Games & Fantasy",
+"video": "Dice roll, token hops round the board, \"Pass Go\""
 }
 ];
