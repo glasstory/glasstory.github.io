@@ -9,7 +9,7 @@ GLASSTORY WEBSITE: HOW TO PUT IT ONLINE (free, about 20 minutes in total)
 
 2. SET UP YOUR ORDERS PAGE (once, about 10 minutes)
    - Open order-log-apps-script.gs and follow the steps at the top.
-   - Change the PIN and your email inside that file before you deploy it.
+   - Do this signed in as glasstory.blr@gmail.com. Change the PIN inside that file before you deploy it.
    - Paste the web-app link it gives you into config.js -> sheetWebhook.
    After this:
    - Every order and printed-glass quote request is saved in your Google Sheet.

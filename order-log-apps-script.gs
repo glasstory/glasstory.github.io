@@ -16,7 +16,7 @@
 // ============================================================
 
 var PIN = '4826';                       // CHANGE THIS. You type it once on the orders page.
-var OWNER_EMAIL = 'you@example.com';    // CHANGE THIS. New orders are emailed here.
+var OWNER_EMAIL = 'glasstory.blr@gmail.com';    // New orders are emailed here.
 
 var HEAD = ['Received', 'Order ID', 'Type', 'Status', 'Name', 'Phone', 'Need by', 'Total', 'Advance', 'Details (JSON)'];
 
