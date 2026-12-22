@@ -42,8 +42,7 @@ window.CONFIG = {
     { id: "backpaint", name: "Back-painted colour", price: 250 },
     { id: "frosted", name: "Frosted with clear photo window", price: 300 },
     { id: "mirror", name: "Mirror dossier", price: 350 },
-    { id: "metallic", name: "Metallic accents", price: 150 },
-    { id: "led", name: "LED-lit base", price: 900 }
+    { id: "metallic", name: "Metallic accents", price: 150 }
   ],
   addons: [
     { id: "board", name: "A3 Mission Board for the couple", price: 2999, unit: "board" },

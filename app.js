@@ -216,7 +216,7 @@
   }
 
   function itemSummary(it) {
-    const fin = C.finishes.find(f => f.id === it.finish);
+    const fin = C.finishes.find(f => f.id === it.finish) || C.finishes[0];
     const ad = C.addons.filter(a => it.addons?.[a.id]).map(a => `${it.addons[a.id]} × ${a.name}`);
     const mix = it.design === 'REF' ? ['Original design from your reference screenshot (sent on WhatsApp)'] : it.mix?.length ? [`Mix of ${[it.design, ...it.mix].join(' + ')}: ` + PARTS.map(p => `${p} ${it.parts[p] || it.design}`).join(', ')] : [];
     return [it.who && `For: ${it.who}`, `${it.qty} card${+it.qty === 1 ? '' : 's'}`, sizeOf(it).name, QRN[it.qr], fin.name, ...mix, `${it.style} · ${it.lang}`, it.colours && `Colours: ${it.colours}`, ...ad, it.changes && `Do differently: ${it.changes}`, it.notes && `Notes: ${it.notes}`].filter(Boolean);
