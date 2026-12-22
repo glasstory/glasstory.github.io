@@ -128,7 +128,7 @@
       { design: id, qty: cart.length ? 1 : C.minCards, size: C.sizes[0].id, qr: 'none', finish: 'clear', mix: [], parts: {}, changes: '', style: STYLES[0], lang: 'English', colours: '', addons: {}, notes: '' };
     it.mix = it.mix || []; it.parts = it.parts || {}; it.size = it.size || C.sizes[0].id; it.changes = it.changes || '';
     app.innerHTML = `<div class="wrap"><div class="cust">
-      <div class="preview"><img src="${img(id)}" alt="${esc(d.name)}">${SV.has(id) ? `<div class="svid"><div class="kick">Sample QR video for this design</div><video src="media/sv/${id}.mp4" controls playsinline preload="none" poster="${img(id)}"></video><p class="muted" style="font-size:13px">Sample only. Your real video uses your own photos and your own voice recording.</p></div>` : ''}<p class="muted mt" style="font-size:14px">${d.ref ? 'Your design is made from scratch, inspired by the screenshot you send us.' : 'Sample shown with illustrative names and faces. Your cards carry your own photos and text.'}</p></div>
+      <div class="preview"><img src="${img(id)}" alt="${esc(d.name)}">${SV.has(id) ? `<div class="svid"><div class="kick">Sample QR video for this design</div><video src="media/sv/${id}.mp4?v=2" controls playsinline preload="none" poster="${img(id)}"></video><p class="muted" style="font-size:13px">Sample with a demo narrator voice. Your real video uses your own photos and your own voice recording.</p></div>` : ''}<p class="muted mt" style="font-size:14px">${d.ref ? 'Your design is made from scratch, inspired by the screenshot you send us.' : 'Sample shown with illustrative names and faces. Your cards carry your own photos and text.'}</p></div>
       <form id="f">
         <div class="kick">${d.ref ? 'Custom design' : `Design ${d.id} · ${esc(d.theme)}`}</div>
         <h2>${esc(d.name)}</h2>
@@ -314,9 +314,9 @@
 
   function videos() {
     app.innerHTML = `<div class="wrap"><section>
-      <h2>Sample QR videos</h2><p class="muted">Every card can come with a QR code that opens a short video, made in the same design as the card. Here are 30 samples across our themes. Real videos use your own photos and <b>your own voice recording</b>.</p>
-      <video class="reel" src="media/sv/showreel.mp4" controls playsinline preload="none" poster="img/006.jpg"></video>
-      <div class="vgrid mt">${[...SV].map(id => { const d = D.find(x => x.id === id); return `<div class="vcell"><video src="media/sv/${id}.mp4" controls playsinline preload="none" poster="${img(id)}"></video><a href="#design-${id}"><b>${id} · ${esc(d.name)}</b></a><small>${esc(d.theme)}</small></div>`; }).join('')}</div>
+      <h2>Sample QR videos</h2><p class="muted">Every card can come with a QR code that opens a short video, made in the same design as the card. Here are 30 samples across our themes, with a demo narrator voice so you can hear the idea. Real videos use your own photos and <b>your own voice recording</b>, never a computer voice.</p>
+      <video class="reel" src="media/sv/showreel.mp4?v=2" controls playsinline preload="none" poster="img/006.jpg"></video>
+      <div class="vgrid mt">${[...SV].map(id => { const d = D.find(x => x.id === id); return `<div class="vcell"><video src="media/sv/${id}.mp4?v=2" controls playsinline preload="none" poster="${img(id)}"></video><a href="#design-${id}"><b>${id} · ${esc(d.name)}</b></a><small>${esc(d.theme)}</small></div>`; }).join('')}</div>
     </section></div>`;
   }
 
