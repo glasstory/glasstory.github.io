@@ -27,7 +27,7 @@ window.CONFIG = {
   // Price per card depends on the total number of cards in the order
   priceTiers: [ { from: 8, price: 1200 }, { from: 4, price: 1600 }, { from: 1, price: 2000 } ],
   basePrice: 1200,
-  qr: { none: 0, voice: 800, mission: 3800 },
+  qr: { none: 0, voice: 2999, mission: 6000 }, // one charge per order, not per card
   qrVoiceNote: "QR Voice and QR Mission are made only with a voice recording you send us. We don't record or create the voice, so without your recording we can't make the video.",
   // Cards and invites are A4 maximum (not toughened). Bigger or toughened = Printed Glass page.
   sizes: [
@@ -41,8 +41,7 @@ window.CONFIG = {
   refNote: "Send us a screenshot of anything you like. We create an original Glasstory design inspired by its feel: layout, mood and colours. We don't copy anyone else's artwork, logos, characters, film posters or brand names, so your cards stay legally safe.",
   finishes: [
     { id: "clear", name: "Clear glass (standard)", price: 0 },
-    { id: "backpaint", name: "Back-painted colour", price: 100 },
-    { id: "metallic", name: "Metallic accents", price: 150 }
+    { id: "backpaint", name: "Back-painted colour", price: 100 }
   ],
   addons: [
     { id: "board", name: "A3 Mission Board for the couple", price: 2999, unit: "board" },
