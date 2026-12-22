@@ -95,7 +95,7 @@
     </div></div></section>`;
   }
 
-  const dcard = d => `<a class="dcard" href="#design-${d.id}"><img loading="lazy" src="${img(d.id)}" alt="${esc(d.name)}"><div><b>${d.id} · ${esc(d.name)}</b><small>${esc(d.theme)}</small></div></a>`;
+  const dcard = d => `<a class="dcard" href="#design-${d.id}"><img loading="lazy" src="${img(d.id)}" alt="${esc(d.name)}"><div><b>${d.ref ? '' : d.id + ' · '}${esc(d.name)}</b><small>${esc(d.theme)}</small></div></a>`;
 
   const slugify = t => t.toLowerCase().replace(/&/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   function designs(tslug) {
@@ -297,7 +297,7 @@
     const wa = `https://wa.me/${C.whatsapp}?text=${encodeURIComponent(waText(o))}`;
     app.innerHTML = `<div class="wrap"><section style="max-width:760px">
       <div class="okbox">Order <b>${esc(o.id)}</b> is ready. Three quick steps to confirm it.</div>
-      ${o.items.some(x => x.design === 'REF') ? `<div class="stepbox"><h3>Send your reference screenshot</h3><p class="muted">Send the screenshot you like on WhatsApp with your order number. ${esc(C.refNote)}</p><p class="mt"><a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/${C.whatsapp}?text=${encodeURIComponent('Reference screenshot for order ' + o.id + ' (attached)')}">Send screenshot on WhatsApp</a></p></div>` : ''}
+      ${o.items.some(x => x.design === 'REF') ? `<div class="stepbox"><h3>Send your reference screenshot</h3><p class="muted">Tap below and attach your screenshot in WhatsApp. We create an original design inspired by its feel, without copying anyone else's artwork, logos, characters or brand names.</p><p class="mt"><a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/${C.whatsapp}?text=${encodeURIComponent('Reference screenshot for order ' + o.id + ' (attached)')}">Send screenshot on WhatsApp</a></p></div>` : ''}
       <div class="stepbox"><h3>Your quote</h3><p class="muted">Your chosen designs, choices and full price, as a PDF to keep or share.</p><p class="mt"><a class="btn ghost" href="#quote-${esc(o.id)}">Download quote (PDF)</a></p></div>
       <div class="stepbox"><h3>1 · Send the order on WhatsApp</h3><p class="muted">This sends us your full order. Nothing is booked until we receive it.</p><p class="mt"><a class="btn wa" href="${wa}" target="_blank" rel="noopener">Send order on WhatsApp</a></p></div>
       <div class="stepbox"><h3>2 · Pay the ${C.advancePct}% advance: ${rs(o.advance)}</h3>
