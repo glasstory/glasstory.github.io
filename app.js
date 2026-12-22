@@ -277,7 +277,7 @@
       const fd = Object.fromEntries(new FormData(co));
       save('gs_cust', { name: fd.name, phone: fd.phone, email: fd.email, address: fd.address });
       const dt = new Date(), id = 'GS-' + dt.toISOString().slice(2, 10).replace(/-/g, '') + '-' + Math.random().toString(36).slice(2, 6).toUpperCase();
-      const order = { id, at: dt.toISOString(), customer: fd, items: cart, total: t, advance: Math.round(t * C.advancePct / 100) };
+      const order = { id, at: dt.toISOString(), customer: fd, items: cart, total: Math.round(t), advance: Math.round(Math.round(t) * C.advancePct / 100) };
       order.check = checkCode(id, t); order.text = waText(order);
       const orders = load('gs_orders', []); orders.push(order); save('gs_orders', orders);
       if (C.sheetWebhook) { try { fetch(C.sheetWebhook, { method: 'POST', mode: 'no-cors', body: JSON.stringify(order) }); } catch (err) {} }
@@ -412,7 +412,8 @@
       const w = parseFloat(f.w.value) || 0, h = parseFloat(f.h.value) || 0, n = Math.max(1, parseInt(f.pcs.value, 10) || 1);
       return { each: w * u * h * u, n };
     };
-    const draw = () => { const a = area(); $('#pgsum').innerHTML = `<div class="row"><span>Area per piece</span><span>${a.each ? a.each.toFixed(2) + ' sq ft' : '–'}</span></div><div class="row"><span>Pieces</span><span>${a.n}</span></div><div class="row big"><span>Total area</span><span>${a.each ? (a.each * a.n).toFixed(2) + ' sq ft' : '–'}</span></div><p class="muted mt" style="font-size:13px">We quote within one working day, based on size, glass, print and mounting.</p>`; };
+    const tooSmall = () => { const u = { mm: 1, inches: 25.4, feet: 304.8 }[f.unit.value]; const w = (parseFloat(f.w.value) || 0) * u, h = (parseFloat(f.h.value) || 0) * u; return /^Yes/.test(f.tough.value) && w > 0 && h > 0 && Math.max(w, h) < 310; };
+    const draw = () => { const a = area(); $('#pgsum').innerHTML = (tooSmall() ? `<div class="warn" style="margin-bottom:10px">Glass this small can't be toughened. Toughening needs at least one side over about 310 mm (1 ft). We'll quote it as untoughened, or make it larger.</div>` : '') + `<div class="row"><span>Area per piece</span><span>${a.each ? a.each.toFixed(2) + ' sq ft' : '–'}</span></div><div class="row"><span>Pieces</span><span>${a.n}</span></div><div class="row big"><span>Total area</span><span>${a.each ? (a.each * a.n).toFixed(2) + ' sq ft' : '–'}</span></div><p class="muted mt" style="font-size:13px">We quote within one working day, based on size, glass, print and mounting.</p>`; };
     f.addEventListener('click', e => { const b = e.target.closest('[data-d]'); if (!b) return; const inp = b.parentElement.querySelector('input'); inp.value = Math.max(+inp.dataset.min, (parseInt(inp.value, 10) || 0) + (+b.dataset.d)); draw(); });
     f.addEventListener('input', draw); f.addEventListener('change', draw); draw();
     f.onsubmit = e => {
