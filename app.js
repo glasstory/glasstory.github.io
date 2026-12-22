@@ -28,7 +28,7 @@
   function linePrice(it, orderQty) {
     const fin = C.finishes.find(f => f.id === it.finish) || C.finishes[0];
     const q = orderQty || it.qty, tier = C.priceTiers.find(t => q >= t.from) || C.priceTiers[C.priceTiers.length - 1];
-    const perCard = tier.price + fin.price + sizeOf(it).price;
+    const perCard = tier.price + (C.qr[it.qr] || 0) + fin.price + sizeOf(it).price;
     const cards = perCard * it.qty;
     const vd = C.volumeDiscounts.find(v => (orderQty || it.qty) >= v.from);
     const disc = vd ? cards * vd.pct / 100 : 0;
@@ -39,7 +39,7 @@
   const qrList = items => ['voice', 'mission'].filter(k => items.some(i => i.qr === k)).map(k => ({ name: QRN[k] + ' (whole order)', price: C.qr[k] }));
   const qrSum = items => qrList(items).reduce((s, x) => s + x.price, 0);
   const qrRows = (items, cls) => qrList(items).map(x => `<${cls === 'tr' ? 'tr><td' : 'div class="row"><span'}>${esc(x.name)}</${cls === 'tr' ? 'td><td' : 'span><span'}>${rs(x.price)}</${cls === 'tr' ? 'td></tr' : 'span></div'}>`).join('');
-  const cartTotal = () => { const q = cartQty(); return cart.reduce((s, it) => s + linePrice(it, q).total, 0) + qrSum(cart); };
+  const cartTotal = () => { const q = cartQty(); return cart.reduce((s, it) => s + linePrice(it, q).total, 0); };
 
   // ---------- views ----------
   function home() {
@@ -157,7 +157,7 @@
         </div>
         <div class="field"><label>${d.ref ? 'Describe your reference (what you like about it)' : 'What would you like done differently? (optional)'}</label><textarea name="changes" placeholder="${d.ref ? 'e.g. the vintage newspaper look, gold borders, big photo in the centre' : 'e.g. use a bigger photo, swap the red for maroon, add our hashtag at the bottom'}">${esc(it.changes)}</textarea></div>
         <div class="field"><span class="flabel">QR video (optional)</span><div class="opts">
-          ${Object.keys(C.qr).map(k => `<label class="opt ${it.qr === k ? 'on' : ''}"><input type="radio" name="qr" value="${k}" ${it.qr === k ? 'checked' : ''}>${QRN[k]}<span class="price">${C.qr[k] ? '+ ' + rs(C.qr[k]) + ' for the whole order' : 'no video'}</span></label>`).join('')}
+          ${Object.keys(C.qr).map(k => `<label class="opt ${it.qr === k ? 'on' : ''}"><input type="radio" name="qr" value="${k}" ${it.qr === k ? 'checked' : ''}>${QRN[k]}<span class="price">${C.qr[k] ? '+ ' + rs(C.qr[k]) + ' / card' : 'no video'}</span></label>`).join('')}
         </div><div class="hint">${esc(C.qrVoiceNote)}</div></div>
         <div class="field"><span class="flabel">Finish</span><div class="opts">
           ${C.finishes.map(f => `<label class="opt ${it.finish === f.id ? 'on' : ''}"><input type="radio" name="finish" value="${f.id}" ${it.finish === f.id ? 'checked' : ''}>${esc(f.name)}<span class="price">${f.price ? '+ ' + rs(f.price) + ' / card' : 'included'}</span></label>`).join('')}
@@ -238,7 +238,6 @@
         <div class="citem"><img src="${img(it.design)}" alt=""><div><b>${d.id} · ${esc(d.name)}</b><ul>${itemSummary(it).map(s => `<li>${esc(s)}</li>`).join('')}</ul>
         <div class="mt" style="margin-top:8px"><button class="linkbtn" data-edit="${i}">Edit</button><button class="linkbtn" data-del="${i}">Remove</button></div></div><b>${rs(p.total)}</b></div>`; }).join('')}
       </div><div><div class="total">
-        ${qrRows(cart)}
         <div class="row big" style="border:0;margin:0;padding:0"><span>Total</span><span>${rs(t)}</span></div>
         <div class="row muted"><span>${C.advancePct}% advance</span><span>${rs(t * C.advancePct / 100)}</span></div>
         <div class="row muted"><span>${esc(C.gstNote)}</span><span></span></div>
@@ -273,7 +272,6 @@
       <button class="btn block mt" type="submit">Place order</button>
     </form><div><div class="total">
       ${cart.map(it => { const d = D.find(x => x.id === it.design); return `<div class="row"><span>${d.id} · ${esc(d.name)} × ${it.qty}</span><span>${rs(linePrice(it, cartQty()).total)}</span></div>`; }).join('')}
-      ${qrRows(cart)}
       <div class="row big"><span>Total</span><span>${rs(t)}</span></div>
       <div class="row muted"><span>Advance now (${C.advancePct}%)</span><span>${rs(t * C.advancePct / 100)}</span></div>
     </div><p class="muted mt" style="font-size:13px">Lead time for this order: about ${lead} days from the day all photos and stories reach us.</p></div></div></section></div>`;
@@ -301,7 +299,6 @@
     if (c.planner) L.push(`Planner: ${c.planner}`); if (c.gstin) L.push(`GSTIN: ${c.gstin}`);
     L.push('');
     o.items.forEach((it, i) => { const d = D.find(x => x.id === it.design); L.push(`${i + 1}. Design ${d.id} ${d.name}: ${rs(linePrice(it, o.items.reduce((s, x) => s + (+x.qty || 0), 0)).total)}`); itemSummary(it).forEach(s => L.push('   - ' + s)); });
-    qrList(o.items).forEach(x => L.push(`${x.name}: ${rs(x.price)}`));
     L.push('', `Total ${rs(o.total)} · Advance ${rs(o.advance)}`, `Check code: ${checkCode(o.id, o.total)}`, 'I will pay the advance by UPI and send the screenshot here.');
     return L.join('\n');
   }
@@ -336,7 +333,7 @@
       <h2>How it works</h2>
       <img src="media/how.webp" alt="How Glasstory works" class="howanim"><p><a class="btn ghost" href="#videos">Watch 30 sample QR videos</a></p>
       <div class="stepbox"><h3>The card</h3><p>A personalised A4 glass card with polished edges, on a solid plywood stand. A4 is the maximum size. Pick from over 100 designs, mix parts of two or three, or send a screenshot and we make an original design from it. Each card carries a title, a photo, up to six short boxes and one main story, in the style you choose.</p><p class="mt"><b>${tierText()}</b>. Order even a single card.</p></div>
-      <div class="stepbox"><h3>Optional QR video</h3><p><b>QR Voice (+${rs(C.qr.voice)} for the whole order)</b>: a photo slideshow with your recorded voice message.<br><b>QR Mission (+${rs(C.qr.mission)} for the whole order)</b>: a scripted 30–45 second video with photos, clips and effects, behind a personal quiz, plus a private page where the whole group can watch every video. Every video is made in the same design as its card.<br><b>${esc(C.qrVoiceNote)}</b></p></div>
+      <div class="stepbox"><h3>Optional QR video</h3><p><b>QR Voice (+${rs(C.qr.voice)} per card)</b>: a photo slideshow with your recorded voice message.<br><b>QR Mission (+${rs(C.qr.mission)} per card)</b>: a scripted 30–45 second video with photos, clips and effects, behind a personal quiz, plus a private page where the whole group can watch every video. Every video is made in the same design as its card.<br><b>${esc(C.qrVoiceNote)}</b></p></div>
       <div class="stepbox"><h3>Content styles</h3><p>Roast &amp; Stories · Heartfelt · Memory Lane · Superlatives · Family &amp; Elders · or name the boxes yourself. Mix styles in one order if you like.</p></div>
       <div class="stepbox"><h3>Timeline</h3><p>About ${C.leadDays.none} days for cards, ${C.leadDays.voice} with QR Voice, ${C.leadDays.mission} with QR Mission, counted from the day all photos and stories reach us. Order at least five weeks before your event.</p></div>
       <p class="mt"><a class="btn" href="#designs">Choose a design</a></p></section></div>`;
@@ -464,7 +461,7 @@
                 ${p.addons ? `<tr><td>Add-ons</td><td>${rs(p.addons)}</td></tr>` : ''}
                 ${p.mix ? `<tr><td>${it.design === 'REF' ? 'Custom design from your reference' : 'Custom mix'}</td><td>${rs(p.mix)}</td></tr>` : ''}
                 <tr class="b"><td>Item total</td><td>${rs(p.total)}</td></tr></table></div></div>`; }).join('')}
-        <table class="qt qsum">${qrRows(o.items, 'tr')}<tr class="b big"><td>Total</td><td>${rs(o.total)}</td></tr>
+        <table class="qt qsum"><tr class="b big"><td>Total</td><td>${rs(o.total)}</td></tr>
           <tr><td>Advance to book (${C.advancePct}%)</td><td>${rs(o.advance)}</td></tr>
           <tr><td>Balance before dispatch</td><td>${rs(o.total - o.advance)}</td></tr>
           <tr><td colspan="2" class="muted">${esc(C.gstNote)} ${esc(C.freeDeliveryNote)}</td></tr></table>

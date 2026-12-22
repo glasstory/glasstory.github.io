@@ -27,7 +27,7 @@ window.CONFIG = {
   // Price per card depends on the total number of cards in the order
   priceTiers: [ { from: 8, price: 1200 }, { from: 4, price: 1600 }, { from: 1, price: 2000 } ],
   basePrice: 1200,
-  qr: { none: 0, voice: 2999, mission: 6000 }, // one charge per order, not per card
+  qr: { none: 0, voice: 400, mission: 800 }, // per card
   qrVoiceNote: "QR Voice and QR Mission are made only with a voice recording you send us. We don't record or create the voice, so without your recording we can't make the video.",
   // Cards and invites are A4 maximum (not toughened). Bigger or toughened = Printed Glass page.
   sizes: [
