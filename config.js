@@ -10,7 +10,7 @@ window.CONFIG = {
   // Orders arrive on this WhatsApp number (country code + number, no + or spaces)
   whatsapp: "919900010983",
   // Advance is paid by UPI straight to this ID
-  upiId: "yourname@okbank",
+  upiId: "sayyamgadiya@okhdfcbank",
   upiName: "Glasstory",
   email: ""   // add an email later if you want one shown,
   instagram: "glasstory",
