@@ -443,7 +443,7 @@
           <tr><td>Balance before dispatch</td><td>${rs(o.total - o.advance)}</td></tr>
           <tr><td colspan="2" class="muted">${esc(C.gstNote)} ${esc(C.freeDeliveryNote)}</td></tr></table>
         <div class="qterms"><b>Terms in short</b><br>Production starts once the advance is paid and all photos and stories are received. 3 changes per card are free at proof stage; each further change is ₹100. Designs are shown with sample names and faces; your cards carry your own content. QR videos are made only with the voice recording you send us. Check code ${checkCode(o.id, o.total)}.</div>
-        <div class="qfoot">${esc(C.brand)} · <a href="https://wa.me/${C.whatsapp}">WhatsApp +91 ${esc(C.whatsapp.slice(2, 7))} ${esc(C.whatsapp.slice(7))}</a>${C.email ? ' · ' + esc(C.email) : ''}</div>
+        <div class="qfoot">${esc(C.brand)} · ${esc(C.address || '')}<br><a href="https://wa.me/${C.whatsapp}">WhatsApp +91 ${esc(C.whatsapp.slice(2, 7))} ${esc(C.whatsapp.slice(7))}</a>${C.email ? ' · ' + esc(C.email) : ''}</div>
       </div>`;
     $('#pr').onclick = () => window.print();
   }
@@ -534,7 +534,7 @@
 
   $('#logo').textContent = C.brand;
   document.title = `${C.brand} · Personalised glass keepsakes`;
-  $('#foot').innerHTML = `<b>${esc(C.brand)}</b> · ${esc(C.tagline)}<br>${esc(C.city)} · <a href="https://wa.me/${C.whatsapp}">WhatsApp +91 ${esc(C.whatsapp.slice(2, 7))} ${esc(C.whatsapp.slice(7))}</a>${C.email ? ` · <a href="mailto:${esc(C.email)}">${esc(C.email)}</a>` : ''} · <a href="https://instagram.com/${esc(C.instagram)}" target="_blank" rel="noopener">Instagram @${esc(C.instagram)}</a>`;
+  $('#foot').innerHTML = `<b>${esc(C.brand)}</b> · ${esc(C.tagline)}<br>${esc(C.address || C.city)}<br> <a href="https://wa.me/${C.whatsapp}">WhatsApp +91 ${esc(C.whatsapp.slice(2, 7))} ${esc(C.whatsapp.slice(7))}</a>${C.email ? ` · <a href="mailto:${esc(C.email)}">${esc(C.email)}</a>` : ''} · <a href="https://instagram.com/${esc(C.instagram)}" target="_blank" rel="noopener">Instagram @${esc(C.instagram)}</a>`;
   setCart(cart);
   window.addEventListener('hashchange', route);
   route();

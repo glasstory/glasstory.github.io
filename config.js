@@ -13,6 +13,7 @@ window.CONFIG = {
   upiId: "sayyamgadiya@okhdfcbank",
   upiName: "Glasstory",
   email: "sayyamgadiya@gmail.com",
+  address: "#15/3, New Timberyard Layout, Mysore Road, Bangalore 560026",
   instagram: "glasstory.blr",
 
   // Google Form where customers upload stories and photos after ordering
