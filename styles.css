@@ -182,3 +182,27 @@ body{overflow-wrap:anywhere}
 @media(min-width:641px) and (max-width:1179px){.top nav{flex-wrap:nowrap;gap:14px}.top nav .links{gap:14px;font-size:13px}.top nav .links a{white-space:nowrap}}
 @media(max-width:640px){.top nav .links{gap:10px}.top{gap:10px}.top nav{margin-left:auto}}
 @media(max-width:640px){.logo{flex:none;margin-right:6px}.top nav .links a{font-size:12.5px}}@media(max-width:400px){.top nav .links a:nth-child(n+2){display:none}}
+
+/* ---- standard base: one background, white cards, one accent ---- */
+.hero{grid-template-areas:"t s" "a s";column-gap:40px;row-gap:22px;padding:44px 0 32px}.htxt{grid-area:t;align-self:end}.hact{grid-area:a;align-self:start}.swwrap{grid-area:s;min-width:0}
+.hero p.lead{margin:16px 0 0}.btnrow{display:flex;gap:12px;flex-wrap:wrap}
+.swipe{--cw:230px;position:relative;display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:14px calc(50% - var(--cw)/2) 20px;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}.swipe::-webkit-scrollbar{display:none}
+.swc{flex:0 0 var(--cw);scroll-snap-align:center;text-decoration:none;color:var(--ink);transform:scale(.88);opacity:.55;transition:transform .25s,opacity .25s}.swc.mid{transform:none;opacity:1}
+.swc img{display:block;width:100%;aspect-ratio:210/297;object-fit:cover;border-radius:10px;background:#e6efed;box-shadow:0 10px 26px rgba(16,32,29,.16);-webkit-user-drag:none;user-select:none}
+.swc span{display:block;text-align:center;font-size:13px;font-weight:600;margin-top:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;visibility:hidden}.swc.mid span{visibility:visible}
+.swhint{text-align:center;color:var(--muted);font-size:13px}
+.alive{background:transparent;color:var(--ink);padding:32px 0}.alive h2{color:var(--ink)}.alive .lead{color:var(--muted);font-size:17px}.alive .kick{color:var(--accent)}.alive .btn.ghost{color:var(--ink);border-color:var(--ink)}
+.alivegrid{background:#fff;border:1px solid var(--line);border-radius:20px;padding:32px;display:grid;grid-template-columns:220px 1fr;grid-template-areas:"v t" "v q";gap:20px 36px;align-items:center}.atxt{grid-area:t;align-self:end}.reelbox{grid-area:v;border:0;box-shadow:0 10px 26px rgba(16,32,29,.16);border-radius:16px}.scanbox{grid-area:q;align-self:start;background:var(--bg);border-radius:14px;padding:16px;max-width:520px;gap:18px}.scanbox img{width:150px;height:150px;border-radius:8px}.scanbox p{font-size:14px;margin-top:4px}
+.only-m{display:none}
+.occ a{background:#fff;color:var(--ink);border:1px solid var(--line);font-weight:600;min-height:120px}.occ a span{color:var(--muted);font-weight:400}
+.band{background:#fff;color:var(--ink);border:1px solid var(--line)}.band p{color:var(--muted)}
+.illnote{background:#fff;border:1px solid var(--line);color:var(--muted)}.illnote b{color:var(--ink)}
+.howanim{border:1px solid var(--line)}
+@media(max-width:860px){.hero{grid-template-columns:1fr;grid-template-areas:"t" "s" "a";text-align:center;padding:28px 0 20px;row-gap:14px}.hero p.lead{font-size:16.5px;margin-left:auto;margin-right:auto}.swwrap{margin:0 -20px}.swipe{--cw:min(60vw,250px)}.hact .btnrow{justify-content:center}}
+@media(max-width:760px){section{padding:30px 0}.alivegrid{grid-template-columns:1fr;grid-template-areas:"t" "v" "q";padding:22px 18px;text-align:center;gap:18px}.alive .btnrow{justify-content:center}.reelbox{max-width:210px;margin:0 auto}.scanbox{text-align:center;justify-content:center;max-width:none}.only-d{display:none!important}.only-m{display:block}
+ .steps{grid-template-columns:1fr;gap:10px}.step{display:flex;align-items:center;gap:14px;padding:14px 16px}.step b{flex:none;width:28px;text-align:center}.howanim{margin-left:auto;margin-right:auto}
+ .occ{gap:12px}.occ a{padding:16px;min-height:96px}.band{padding:24px 20px}.why{gap:10px}.why div{padding:16px}}
+@media(max-width:640px){.grid{grid-template-columns:repeat(2,1fr);gap:12px}.dcard div{padding:8px 10px;font-size:13px}.btnrow .btn{flex:1 1 0;padding:13px 10px;white-space:nowrap;font-size:14px}h1{font-size:34px}}
+.howrow{display:grid;grid-template-columns:380px 1fr;gap:28px;align-items:center}.howrow .howanim{margin:0;max-width:100%}.howrow .steps{grid-template-columns:1fr;gap:12px}.howrow .step{display:flex;align-items:center;gap:16px;padding:16px 20px}.howrow .step b{flex:none;width:28px;text-align:center}
+@media(max-width:860px){.howrow{grid-template-columns:1fr;gap:14px}.howrow .howanim{max-width:420px;margin:0 auto}}
+@media(max-width:640px){.dcard .illtag.sm{top:8px;bottom:auto}}

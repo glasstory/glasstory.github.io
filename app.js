@@ -173,38 +173,50 @@
   // ---------- views ----------
   function home() {
     const feat = ['006', '013', '026', '031', '042', '066', '088', '095'];
+    const picks = ['006', '026', '066', '013', '110', '031', '159', '088', '135', '042', '180', '095'].map(id => D.find(d => d.id === id)).filter(Boolean);
     app.innerHTML = `
     <div class="wrap">
       <div class="hero">
-        <div>
+        <div class="htxt">
           <div class="kick">Personalised glass keepsakes · ${esc(C.city)}</div>
           <h1>Your squad's stories,<br>printed on glass.</h1>
-          <p class="lead">${esc(C.tagline)} A card for every groomsman, bridesmaid, cousin or teammate, with their own stories, photo and an optional QR video. Over 200 designs, mix your favourites, or send us a screenshot of something you love. Made to order.</p>
-          <a class="btn" href="#designs">Choose a design</a> &nbsp; <a class="btn ghost" href="#how">How it works</a>
+          <p class="lead">${esc(C.tagline)} A card for every groomsman, bridesmaid, cousin or teammate, with their own stories, photo and an optional QR video. Made to order.</p>
+        </div>
+        <div class="swwrap">
+          <div class="swipe" id="sw">${[0, 1, 2].map(() => picks.map(d => `<a class="swc" href="#design-${d.id}"><img src="${img(d.id)}" alt="${esc(d.name)}" draggable="false"><span>${d.id} · ${esc(d.name)}</span></a>`).join('')).join('')}</div>
+          <p class="swhint">Swipe to see more · Tap a card to open it</p>
+        </div>
+        <div class="hact">
+          <div class="btnrow"><a class="btn" href="#designs">See all 200+ designs</a><a class="btn ghost" href="#how">How it works</a></div>
           <p class="muted mt">${tierText()}${grpText()}</p>
         </div>
-        <div class="stack"><img src="${img('006')}" alt=""><img src="${img('026')}" alt=""><img src="${img('066')}" alt=""></div>
       </div>
     </div>
     <section class="alive"><div class="wrap"><div class="alivegrid">
-      <div class="reelbox"><video id="herov" src="media/hero.mp4" poster="media/hero.jpg" muted loop playsinline preload="none"></video><a class="reelcta" href="#videos">▶ Watch with sound</a></div>
-      <div>
+      <div class="atxt">
         <div class="kick">See it before you order</div>
-        <h2 style="margin-top:6px">Type a name. Pick your colours.<br>Watch the card change.</h2>
-        <p class="lead">Open any design, type your friend's name and tap through 30 colour palettes. The card updates in front of you, before you spend a rupee.</p>
-        <p class="mt"><a class="btn" href="#design-001">Try it on a design</a> &nbsp; <button type="button" class="btn ghost" id="sup0">🎲 Surprise me</button></p>
-        <div class="scanbox mt"><div id="scanqr"></div><div><b>Scan me</b><p class="muted" style="font-size:14px;margin-top:4px">Point your phone camera here. This is what your friend sees when they scan the QR on their card.</p><a class="linkbtn" href="#play-001" style="padding-left:0">On your phone already? Tap to play</a></div></div>
+        <h2>Type a name. Pick your colours. Watch the card change.</h2>
+        <p class="lead">Open any design, type your friend's name and tap through 30 colour palettes. The card updates in front of you.</p>
+        <div class="btnrow mt"><a class="btn" href="#design-001">Try it on a design</a><button type="button" class="btn ghost" id="sup0">Surprise me</button></div>
+      </div>
+      <div class="reelbox"><video id="herov" src="media/hero.mp4" poster="media/hero.jpg" muted loop playsinline preload="none"></video></div>
+      <div class="scanbox">
+        <div id="scanqr" class="only-d"></div>
+        <div><b>The card can talk</b>
+          <p class="muted only-d">Scan this with your phone camera. This is what your friend sees when they scan the QR on their card.</p>
+          <p class="muted only-m">Every card can carry a QR. This is what your friend sees when they scan it.</p>
+          <a class="btn dark mt" href="#play-001">▶ Play a sample QR video</a></div>
       </div>
     </div></div></section>
     <section><div class="wrap">
       <h2>How it works</h2>
-      <img src="media/how.webp" alt="How Glasstory works: pick a design, send stories, add a QR voice video, get your glass card on a stand" class="howanim">
+      <div class="howrow"><img src="media/how.webp" alt="How Glasstory works: pick a design, send stories, add a QR voice video, get your glass card on a stand" class="howanim">
       <div class="steps">
         <div class="step"><b>1</b>Pick a design and personalise your order: number of cards, QR video, finish.</div>
         <div class="step"><b>2</b>Place the order and pay a ${C.advancePct}% advance by UPI.</div>
         <div class="step"><b>3</b>Send each person's stories and photo through our form.</div>
         <div class="step"><b>4</b>Approve the proofs. We print, pack and deliver.</div>
-      </div>
+      </div></div></div>
     </div></section>
     <section><div class="wrap">
       <h2>Why ${esc(C.brand)}</h2>
@@ -233,15 +245,27 @@
       <p class="mt"><a class="btn dark" href="#designs">See all designs</a> <a class="btn ghost" href="#design-REF">Send us your reference</a></p>
     </div></section>
     <section><div class="wrap"><div class="band">
-      <div><h2 style="color:#fff">Add a video they'll replay</h2><p>Each card can carry a QR that opens a personal video, made in the same design as the card.</p></div>
+      <div><h2>Add a video they'll replay</h2><p>Each card can carry a QR that opens a personal video, made in the same design as the card.</p></div>
       <a class="btn" href="#how">See the options</a>
     </div></div></section>
-    <section><div class="wrap"><div class="band" style="background:#163a3c">
-      <div><div class="kick">Also from our plant</div><h2 style="color:#fff">Printed glass, any size</h2><p>Museum-style placards, clinic walls, menus, signage and wall art. Toughened in our own plant for larger pieces.</p></div>
+    <section><div class="wrap"><div class="band">
+      <div><div class="kick">Also from our plant</div><h2>Printed glass, any size</h2><p>Museum-style placards, clinic walls, menus, signage and wall art. Toughened in our own plant for larger pieces.</p></div>
       <a class="btn" href="#printed-glass">Explore printed glass</a>
     </div></div></section>`;
     $('#sup0').onclick = surprise;
-    try { const q = qrcode(0, 'M'); q.addData(`${location.href.split('#')[0]}#play-001`); q.make(); $('#scanqr').innerHTML = q.createImgTag(4, 8, 'Scan to play a sample QR video'); } catch (e) {}
+    try { const q = qrcode(0, 'M'); q.addData(`${location.href.split('#')[0]}#play-001`); q.make(); $('#scanqr').innerHTML = q.createImgTag(8, 24, 'Scan to play a sample QR video'); } catch (e) {}
+    const sw = $('#sw');
+    if (sw) {
+      const n = picks.length, cards = [...sw.children];
+      const mid = () => { const c = sw.scrollLeft + sw.clientWidth / 2; let b = cards[0], bd = 1e9; cards.forEach(x => { const d = Math.abs(x.offsetLeft + x.offsetWidth / 2 - c); if (d < bd) { bd = d; b = x; } }); cards.forEach(x => x.classList.toggle('mid', x === b)); return cards.indexOf(b); };
+      const centre = (i, smooth) => { const x = cards[i]; if (x) sw.scrollTo({ left: x.offsetLeft + x.offsetWidth / 2 - sw.clientWidth / 2, behavior: smooth ? 'smooth' : 'auto' }); };
+      let t, auto, raf;
+      const stop = () => { clearInterval(auto); auto = 0; };
+      sw.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; mid(); }); clearTimeout(t); t = setTimeout(() => { const i = mid(); if (i < n) centre(i + n); else if (i >= 2 * n) centre(i - n); mid(); }, 140); }, { passive: true });
+      ['touchstart', 'pointerdown', 'wheel'].forEach(e => sw.addEventListener(e, stop, { passive: true }));
+      requestAnimationFrame(() => { centre(n); mid(); });
+      auto = setInterval(() => { if (!document.body.contains(sw)) return stop(); if (document.hidden) return; centre(mid() + 1, true); }, 2800);
+    }
     const hv = $('#herov'); if (hv) { const go = () => hv.play().catch(() => {}); if (window.IntersectionObserver) new IntersectionObserver((es, ob) => { if (es[0].isIntersecting) { go(); ob.disconnect(); } }, { threshold: .25 }).observe(hv); else go(); }
   }
 
