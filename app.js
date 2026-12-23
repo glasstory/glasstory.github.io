@@ -203,11 +203,18 @@
       <div class="scanbox">
         <div id="scanqr" class="only-d"></div>
         <div><b>The card can talk</b>
-          <p class="muted only-d">Scan this with your phone camera. This is what your friend sees when they scan the QR on their card.</p>
-          <p class="muted only-m">Every card can carry a QR. This is what your friend sees when they scan it.</p>
-          <a class="btn dark mt" href="#play-001">▶ Play a sample QR video</a></div>
+          <p class="muted only-d">Scan this with your phone camera. Answer three questions and the mission video opens, just as your friend would see it.</p>
+          <p class="muted only-m">Every card can carry a QR. Answer three questions and the mission video opens, just as your friend would see it.</p>
+          <a class="btn dark mt" href="#m-01">▶ Try a sample QR Mission</a></div>
       </div>
     </div></div></section>
+    <section><div class="wrap">
+      <div class="kick">QR Mission</div>
+      <h2>They scan. They answer. Then it plays.</h2>
+      <p class="muted" style="max-width:620px">The QR on the card opens a short quiz only your friend can answer. Get through it and their own mission video opens. Tap one to try it.</p>
+      <div class="mrow mt">${MS.map(mtile).join('')}</div>
+      <p class="mt"><a class="btn ghost" href="#missions">See all ${MS.length} mission samples</a></p>
+    </div></section>
     <section><div class="wrap">
       <h2>How it works</h2>
       <div class="howrow"><img src="media/how.webp" alt="How Glasstory works: pick a design, send stories, add a QR voice video, get your glass card on a stand" class="howanim">
@@ -226,7 +233,7 @@
         <div><b>The card can talk</b>An optional QR opens a personal video, made in the same design as the card.</div>
         <div><b>200+ designs, or your own idea</b>Mix parts of our designs, or send a screenshot you like and we create an original design inspired by it.</div>
         <div><b>Easy for planners</b>One coordinator per order. We collect every person's stories and photo through a simple form.</div>
-        <div><b>Started as a real gift</b>It began as one groom's gift for his 17 groomsmen. Now we make them for yours.</div>
+        <div><b>Started as a real gift</b>A groom wanted to invite his boys with something more personal than a hamper. <a href="#about">Read our story</a></div>
       </div>
     </div></section>
     <section><div class="wrap">
@@ -253,7 +260,7 @@
       <a class="btn" href="#printed-glass">Explore printed glass</a>
     </div></div></section>`;
     $('#sup0').onclick = surprise;
-    try { const q = qrcode(0, 'M'); q.addData(`${location.href.split('#')[0]}#play-001`); q.make(); $('#scanqr').innerHTML = q.createImgTag(8, 24, 'Scan to play a sample QR video'); } catch (e) {}
+    try { const q = qrcode(0, 'M'); q.addData(`${location.href.split('#')[0]}#m-01`); q.make(); $('#scanqr').innerHTML = q.createImgTag(8, 24, 'Scan to try a sample QR Mission'); } catch (e) {}
     const sw = $('#sw');
     if (sw) {
       const n = picks.length, cards = [...sw.children];
@@ -526,6 +533,7 @@
 
   function videos() {
     app.innerHTML = `<div class="wrap"><section>
+      <div class="band" style="margin-bottom:28px"><div><div class="kick">New · QR Mission</div><h2>They scan. They answer. Then it plays.</h2><p>${MS.length} mission samples with a quiz before the video.</p></div><a class="btn" href="#missions">Try the missions</a></div>
       <h2>Sample QR videos</h2><p class="muted">Every card can come with a QR code that opens a short video, made in the same design as the card. Here are 30 samples across our themes, with a demo narrator voice so you can hear the idea. Real videos use your own photos and <b>your own voice recording</b>, never a computer voice.</p>
       <video class="reel" src="media/sv/showreel.mp4?v=2" controls playsinline preload="none" poster="img/006.jpg"></video>
       <div class="vgrid mt">${[...SV].map(id => { const d = D.find(x => x.id === id); return `<div class="vcell"><video src="media/sv/${id}.mp4?v=2" controls playsinline preload="none" poster="${img(id)}"></video><a href="#design-${id}"><b>${id} · ${esc(d.name)}</b></a><small>${esc(d.theme)}</small></div>`; }).join('')}</div>
@@ -857,11 +865,70 @@
       <p class="mt"><a class="btn" href="#design-${id}">Make this card yours</a> &nbsp; <a class="btn ghost" href="#designs">See all designs</a></p></section></div>`;
   }
 
+  const MS = window.MISSIONS || [];
+  const mtile = x => `<a class="mtile" href="#m-${x.id}"><img loading="lazy" src="media/mv/${x.id}.jpg" alt="${esc(x.name)} sample"><span class="mplay">▶</span><div><b>${esc(x.name)}</b><small>For a ${esc(x.who.toLowerCase())}</small></div></a>`;
+  function missions() {
+    app.innerHTML = `<div class="wrap"><section>
+      <div class="kick">QR Mission · ${MS.length} samples</div>
+      <h2>They scan. They answer. Then it plays.</h2>
+      <p class="muted" style="max-width:640px">With QR Mission, the QR on the card opens a short quiz that only your friend can answer. Get through it and their own mission video opens, made in the same style as their card. Tap any sample to try it the way they would.</p>
+      <div class="mgrid mt">${MS.map(mtile).join('')}</div>
+      <p class="muted mt" style="font-size:14px;max-width:640px">These are samples: the names and stories are invented and the voice is a demo narrator. In your order the questions, the stories and the voice are yours. We only make QR videos with <b>your own voice recording</b>.</p>
+      <p class="mt"><a class="btn" href="#designs">Choose a design</a> &nbsp; <a class="btn ghost" href="#videos">More sample videos</a></p>
+    </section></div>`;
+  }
+  function mission(id) {
+    const x = MS.find(v => v.id === id) || MS[0]; if (!x) return notFound();
+    app.innerHTML = `<div class="wrap"><section class="msec">
+      <div class="mg" id="mg" style="--mb:${x.bg};--mf:${x.fg};--ma:${x.ac};--mh:${x.hc};--mfont:'M-${x.font}'">
+        <div class="mgtop"><span>QR Mission · sample</span><span id="mgdots"></span></div>
+        <div class="mgbody" id="mgb"></div>
+      </div>
+      <video class="mgv" id="mgv" src="media/mv/${x.id}.mp4" poster="media/mv/${x.id}.jpg" playsinline preload="auto" controls hidden></video>
+      <div id="mgafter" hidden>
+        <p class="muted" style="font-size:14px">Sample with invented names and a demo narrator voice. Your real video uses your own stories, photos and voice recording, and you choose the questions.</p>
+        <p class="mt btnrow" style="justify-content:center"><button type="button" class="btn ghost" id="mgre">Play it again</button><a class="btn" href="#missions">Try another mission</a></p>
+        <p class="mt"><a class="linkbtn" href="#designs">Add QR Mission to a card</a></p>
+      </div>
+    </section></div>`;
+    const b = $('#mgb'), v = $('#mgv'), dots = $('#mgdots'); let i = 0, busy = false;
+    const draw = () => {
+      const q = x.qs[i]; dots.textContent = `${i + 1} / ${x.qs.length}`;
+      b.innerHTML = `<div class="mgk">${esc(x.gate)}</div><h3 class="mgq">${esc(q.q)}</h3><div class="mgopts">${q.a.map(a => `<button type="button" class="mgo">${esc(a)}</button>`).join('')}</div><div class="mgr" id="mgr">&nbsp;</div>`;
+      b.querySelectorAll('.mgo').forEach(o => o.onclick = () => {
+        if (busy) return; busy = true; o.classList.add('on'); $('#mgr').textContent = q.r;
+        const last = i === x.qs.length - 1;
+        if (last) { try { v.muted = false; const p = v.play(); if (p && p.then) p.then(() => { v.pause(); v.currentTime = 0; }).catch(() => {}); } catch (e) {} }
+        setTimeout(() => { busy = false; if (!document.body.contains(b)) return; if (last) grant(); else { i++; draw(); } }, 900);
+      });
+    };
+    const grant = () => {
+      dots.textContent = '';
+      b.innerHTML = `<div class="mgk">${esc(x.name)}</div><div class="mggrant">${esc(x.grant)}</div><div class="mgbar"><i></i></div>`;
+      setTimeout(() => { if (!document.body.contains(v)) return; $('#mg').hidden = true; v.hidden = false; $('#mgafter').hidden = false; v.currentTime = 0; v.play().catch(() => {}); }, 1300);
+    };
+    $('#mgre').onclick = () => { v.pause(); v.hidden = true; $('#mgafter').hidden = true; $('#mg').hidden = false; i = 0; draw(); window.scrollTo(0, 0); };
+    draw();
+  }
+  function about() {
+    app.innerHTML = `<div class="wrap"><section style="max-width:720px">
+      <div class="kick">Our story</div>
+      <h2>It started with a groom and a boring hamper.</h2>
+      <div class="story">
+        <p>With his wedding coming up, a groom in Bangalore had to ask his boys to stand by him. Everyone sends the same thing: a hamper, a box, a card nobody keeps. He wanted to do it differently, with something that had a personal touch for each of them.</p>
+        <p>So he made every one of his 17 groomsmen a glass card of their own. Their name, their stories, the inside jokes only that group would get, and a QR that opened a video made just for them.</p>
+        <p>The boys loved them. Then they wanted to see each other's. Then other people started asking where they could get one.</p>
+        <p>That gift became ${esc(C.brand)}. We come from a Bangalore glass family that has been in the trade since 1987, so the glass is cut, polished and printed in-house. Every card is made to order, with your people's own stories.</p>
+      </div>
+      <p class="mt btnrow"><a class="btn" href="#designs">Choose a design</a><a class="btn ghost" href="#missions">Try a QR Mission</a></p>
+    </section></div>`;
+  }
+
   function notFound() { app.innerHTML = `<div class="wrap"><section><h2>Page not found</h2><p class="mt"><a class="btn" href="#home">Home</a></p></section></div>`; }
 
   // ---------- router ----------
   function route() {
-    { const cur = (location.hash || '#home').slice(1), key = cur.startsWith('design') || cur.startsWith('theme') ? 'designs' : cur; document.querySelectorAll('.top nav .links a').forEach(x => x.classList.toggle('on', x.getAttribute('href') === '#' + key)); }
+    { const cur = (location.hash || '#home').slice(1), key = cur.startsWith('design') || cur.startsWith('theme') ? 'designs' : (cur === 'missions' || cur.startsWith('m-') || cur.startsWith('play-')) ? 'videos' : cur; document.querySelectorAll('.top nav .links a').forEach(x => x.classList.toggle('on', x.getAttribute('href') === '#' + key)); }
     app.onclick = null;
     const h = decodeURIComponent(location.hash.slice(1)) || 'home';
     window.scrollTo(0, 0);
@@ -881,6 +948,9 @@
     else if (h === 'printed-glass') printed();
     else if (m('quote-') != null) quote(m('quote-'));
     else if (m('play-') != null) play(m('play-'));
+    else if (h === 'missions') missions();
+    else if (m('m-') != null) mission(m('m-'));
+    else if (h === 'about') about();
     else if (h === 'admin') admin();
     else if (m('proof-') != null) proof(m('proof-'));
     else if (m('aproof-') != null) aproof(m('aproof-'));
@@ -889,7 +959,7 @@
 
   $('#logo').textContent = C.brand;
   document.title = `GLASSTORY · Personalised Glass Keepsakes`;
-  $('#foot').innerHTML = `<b>${esc(C.brand)}</b> · ${esc(C.tagline)}<br>${esc(C.address || C.city)}<br> <a href="https://wa.me/${C.whatsapp}">WhatsApp +91 ${esc(C.whatsapp.slice(2, 7))} ${esc(C.whatsapp.slice(7))}</a>${C.email ? ` · <a href="mailto:${esc(C.email)}">${esc(C.email)}</a>` : ''} · <a href="https://instagram.com/${esc(C.instagram)}" target="_blank" rel="noopener">Instagram @${esc(C.instagram)}</a>`;
+  $('#foot').innerHTML = `<b>${esc(C.brand)}</b> · ${esc(C.tagline)}<br><a href="#about">Our story</a> · <a href="#missions">QR Mission samples</a><br>${esc(C.address || C.city)}<br> <a href="https://wa.me/${C.whatsapp}">WhatsApp +91 ${esc(C.whatsapp.slice(2, 7))} ${esc(C.whatsapp.slice(7))}</a>${C.email ? ` · <a href="mailto:${esc(C.email)}">${esc(C.email)}</a>` : ''} · <a href="https://instagram.com/${esc(C.instagram)}" target="_blank" rel="noopener">Instagram @${esc(C.instagram)}</a>`;
   setCart(cart);
   window.addEventListener('hashchange', route);
   route();

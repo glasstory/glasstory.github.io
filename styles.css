@@ -206,3 +206,23 @@ body{overflow-wrap:anywhere}
 .howrow{display:grid;grid-template-columns:380px 1fr;gap:28px;align-items:center}.howrow .howanim{margin:0;max-width:100%}.howrow .steps{grid-template-columns:1fr;gap:12px}.howrow .step{display:flex;align-items:center;gap:16px;padding:16px 20px}.howrow .step b{flex:none;width:28px;text-align:center}
 @media(max-width:860px){.howrow{grid-template-columns:1fr;gap:14px}.howrow .howanim{max-width:420px;margin:0 auto}}
 @media(max-width:640px){.dcard .illtag.sm{top:8px;bottom:auto}}
+@font-face{font-family:"M-Anton";src:url(cards/fonts/Anton.woff) format("woff");font-display:swap}@font-face{font-family:"M-Archivo";src:url(cards/fonts/Archivo.woff) format("woff");font-display:swap}@font-face{font-family:"M-Bebas";src:url(cards/fonts/Bebas.woff) format("woff");font-display:swap}@font-face{font-family:"M-BlackOps";src:url(cards/fonts/BlackOps.woff) format("woff");font-display:swap}@font-face{font-family:"M-Cinzel";src:url(cards/fonts/Cinzel.woff) format("woff");font-display:swap}@font-face{font-family:"M-Orbitron";src:url(cards/fonts/Orbitron.woff) format("woff");font-display:swap}@font-face{font-family:"M-Pixel";src:url(cards/fonts/Pixel.woff) format("woff");font-display:swap}@font-face{font-family:"M-Playfair";src:url(cards/fonts/Playfair.woff) format("woff");font-display:swap}@font-face{font-family:"M-Rye";src:url(cards/fonts/Rye.woff) format("woff");font-display:swap}
+.mgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:16px}.mrow{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:10px;scrollbar-width:thin}.mrow .mtile{flex:0 0 170px;scroll-snap-align:start}
+.mtile{position:relative;display:block;background:#fff;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;text-decoration:none;color:var(--ink)}.mtile img{display:block;width:100%;aspect-ratio:9/16;object-fit:cover;background:#e6efed}.mtile div{padding:10px 12px;font-size:14px}.mtile small{display:block;color:var(--muted)}
+.mplay{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);width:52px;height:52px;border-radius:50%;background:rgba(16,32,29,.78);color:#fff;display:flex;align-items:center;justify-content:center;font-size:20px;padding-left:4px}
+.msec{max-width:440px;margin:0 auto;text-align:center}
+.mg{background:var(--mb);color:var(--mf);border-radius:22px;min-height:min(640px,76vh);display:flex;flex-direction:column;padding:18px 20px 26px;box-shadow:0 14px 36px rgba(16,32,29,.2)}
+.mgtop{display:flex;justify-content:space-between;font-size:12px;letter-spacing:.14em;text-transform:uppercase;opacity:.75;font-weight:600}
+.mgbody{flex:1;display:flex;flex-direction:column;justify-content:center;gap:16px;padding:18px 0}
+.mgk{font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:var(--ma);font-weight:700}
+.mgq{font-family:var(--mfont),Georgia,serif;font-weight:400;font-size:clamp(24px,6.4vw,32px);line-height:1.2;color:var(--mh);overflow-wrap:anywhere}
+.mgopts{display:grid;gap:12px;margin-top:6px}.mgo{font:600 16px Inter,sans-serif;color:var(--mf);background:transparent;border:2px solid var(--mf);border-radius:14px;padding:15px 14px;cursor:pointer;transition:transform .12s}
+.mgo:active{transform:scale(.98)}.mgo.on{background:var(--mf);color:var(--mb)}
+.mgr{min-height:24px;font-size:15px;font-weight:600;color:var(--ma)}
+.mggrant{font-family:var(--mfont),Georgia,serif;font-size:clamp(34px,10vw,52px);line-height:1.08;color:var(--mh);animation:mgpop .5s ease-out both;overflow-wrap:anywhere}
+.mgbar{height:6px;border-radius:99px;background:rgba(127,127,127,.35);overflow:hidden;margin:8px 30px 0}.mgbar i{display:block;height:100%;background:var(--ma);animation:mgload 1.2s linear both}
+@keyframes mgpop{from{transform:scale(1.6);opacity:0}to{transform:none;opacity:1}}@keyframes mgload{from{width:0}to{width:100%}}
+.mgv{width:100%;border-radius:22px;background:#000;display:block;aspect-ratio:9/16;box-shadow:0 14px 36px rgba(16,32,29,.2)}.mgv[hidden],.mg[hidden]{display:none}
+#mgafter{margin-top:16px}
+.story p{font-size:18px;color:var(--ink);margin-top:16px;line-height:1.65}
+@media(max-width:900px){.mgrid{grid-template-columns:repeat(3,1fr)}}@media(max-width:640px){.mgrid{grid-template-columns:repeat(2,1fr);gap:12px}.mrow{margin:0 -20px;padding:0 20px 10px}.mrow .mtile{flex-basis:150px}.msec{padding-top:14px}}
