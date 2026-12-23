@@ -837,6 +837,7 @@
 
   // ---------- router ----------
   function route() {
+    { const cur = (location.hash || '#home').slice(1), key = cur.startsWith('design') || cur.startsWith('theme') ? 'designs' : cur; document.querySelectorAll('.top nav .links a').forEach(x => x.classList.toggle('on', x.getAttribute('href') === '#' + key)); }
     app.onclick = null;
     const h = decodeURIComponent(location.hash.slice(1)) || 'home';
     window.scrollTo(0, 0);
