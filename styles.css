@@ -226,3 +226,4 @@ body{overflow-wrap:anywhere}
 #mgafter{margin-top:16px}
 .story p{font-size:18px;color:var(--ink);margin-top:16px;line-height:1.65}
 @media(max-width:900px){.mgrid{grid-template-columns:repeat(3,1fr)}}@media(max-width:640px){.mgrid{grid-template-columns:repeat(2,1fr);gap:12px}.mrow{margin:0 -20px;padding:0 20px 10px}.mrow .mtile{flex-basis:150px}.msec{padding-top:14px}}
+@font-face{font-family:"M-Shrikhand";src:url(cards/fonts/Shrikhand.woff) format("woff");font-display:swap}@font-face{font-family:"M-Marker";src:url(cards/fonts/Marker.woff) format("woff");font-display:swap}@font-face{font-family:"M-VT";src:url(cards/fonts/VT.woff) format("woff");font-display:swap}@font-face{font-family:"M-Bowlby";src:url(cards/fonts/Bowlby.woff) format("woff");font-display:swap}@font-face{font-family:"M-Righteous";src:url(cards/fonts/Righteous.woff) format("woff");font-display:swap}

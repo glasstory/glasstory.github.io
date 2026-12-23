@@ -212,7 +212,7 @@
       <div class="kick">QR Mission</div>
       <h2>They scan. They answer. Then it plays.</h2>
       <p class="muted" style="max-width:620px">The QR on the card opens a short quiz only your friend can answer. Get through it and their own mission video opens. Tap one to try it.</p>
-      <div class="mrow mt">${MS.map(mtile).join('')}</div>
+      <div class="mrow mt">${[...MS.filter(x => x.set !== 2).slice(0, 1), ...MS.filter(x => x.set === 2), ...MS.filter(x => x.set !== 2).slice(1)].map(mtile).join('')}</div>
       <p class="mt"><a class="btn ghost" href="#missions">See all ${MS.length} mission samples</a></p>
     </div></section>
     <section><div class="wrap">
@@ -872,7 +872,10 @@
       <div class="kick">QR Mission · ${MS.length} samples</div>
       <h2>They scan. They answer. Then it plays.</h2>
       <p class="muted" style="max-width:640px">With QR Mission, the QR on the card opens a short quiz that only your friend can answer. Get through it and their own mission video opens, made in the same style as their card. Tap any sample to try it the way they would.</p>
-      <div class="mgrid mt">${MS.map(mtile).join('')}</div>
+      <h3 class="mt">New: 10 with Indian voices</h3>
+      <div class="mgrid mt">${MS.filter(x => x.set === 2).map(mtile).join('')}</div>
+      <h3 class="mt" style="margin-top:34px">The first 10</h3>
+      <div class="mgrid mt">${MS.filter(x => x.set !== 2).map(mtile).join('')}</div>
       <p class="muted mt" style="font-size:14px;max-width:640px">These are samples: the names and stories are invented and the voice is a demo narrator. In your order the questions, the stories and the voice are yours. We only make QR videos with <b>your own voice recording</b>.</p>
       <p class="mt"><a class="btn" href="#designs">Choose a design</a> &nbsp; <a class="btn ghost" href="#videos">More sample videos</a></p>
     </section></div>`;
