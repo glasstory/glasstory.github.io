@@ -541,7 +541,7 @@
       ['Is the card toughened?', 'No. Cards and invites are A4 at most, and glass that small cannot be toughened. Edges are polished smooth. For bigger or toughened pieces, see our Printed Glass range.'],
       ['Can I get a bigger card?', 'A4 is our maximum for cards and invites, so the stand stays sturdy. For anything larger, ask for a Printed Glass quote.'],
       ['Can I mix two designs?', `Yes. Open a design, add up to two more design numbers, and choose which part (layout, colours, fonts and so on) comes from which. A custom mix costs ${rs(C.mixFee)} per custom design, however many cards use it.`],
-      ['What if a card breaks in transit?', 'Send an unboxing video within 24 hours and we reprint it free.'],
+      ['What if a card breaks in transit?', 'We pack every card carefully in protective packaging, and packing it properly is our responsibility. Glass is fragile and courier handling is outside our control, so cards broken in transit cannot be replaced or refunded.'],
       ['Can I cancel?', 'The advance is refundable until proofs are sent. After that it is not.'],
       ['Consent', 'You confirm that everyone on the cards would be comfortable with their photos and stories being printed and shared privately. We may decline content that could hurt someone.']
     ];
@@ -646,7 +646,7 @@
           <tr><td>Advance to book (${C.advancePct}%)</td><td>${rs(o.advance)}</td></tr>
           <tr><td>Balance before dispatch</td><td>${rs(o.total - o.advance)}</td></tr>
           <tr><td colspan="2" class="muted">${esc(C.gstNote)} ${esc(C.freeDeliveryNote)}</td></tr></table>
-        <div class="qterms"><b>Terms in short</b><br>Production starts once the advance is paid and all photos and stories are received. 3 changes per card are free at proof stage; each further change is ₹100. Designs are shown with sample names and faces; your cards carry your own content. QR videos are made only with the voice recording you send us. Check code ${checkCode(o.id, o.total)}.</div>
+        <div class="qterms"><b>Terms in short</b><br>Production starts once the advance is paid and all photos and stories are received. 3 changes per card are free at proof stage; each further change is ₹100. Designs are shown with sample names and faces; your cards carry your own content. QR videos are made only with the voice recording you send us. Check code ${checkCode(o.id, o.total)}. Cards are packed carefully; breakage in transit is not covered.</div>
         <div class="qfoot">${esc(C.brand)} · ${esc(C.address || '')}<br><a href="https://wa.me/${C.whatsapp}">WhatsApp +91 ${esc(C.whatsapp.slice(2, 7))} ${esc(C.whatsapp.slice(7))}</a>${C.email ? ' · ' + esc(C.email) : ''}</div>
       </div>`;
     $('#pr').onclick = () => window.print();
