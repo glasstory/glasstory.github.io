@@ -436,7 +436,7 @@
       <div class="field"><label>Wedding planner (optional)</label><input type="text" name="planner"></div>
       <div class="field"><label>GSTIN for invoice (optional)</label><input type="text" name="gstin"></div>
       <label class="check"><input type="checkbox" name="consent" required> Everyone on these cards would be comfortable with their photos and stories being printed and shared on a private link.</label>
-      <label class="check"><input type="checkbox" name="terms" required> I understand production starts once all content is received, 3 changes per card are free (₹100 after), and the ${C.advancePct}% advance books the slot. <a href="#faq">Terms</a></label>
+      <label class="check"><input type="checkbox" name="terms" required> I understand production starts once all content is received, 3 changes per card are free (₹100 after), the ${C.advancePct}% advance books the slot, and cards are packed carefully but breakage in transit is not replaced or refunded. <a href="#faq">Terms</a></label>
       <button class="btn block mt" type="submit">Place order</button>
     </form><div><div class="total">
       ${cart.map(it => { const d = D.find(x => x.id === it.design); return `<div class="row"><span>${d.id} · ${esc(d.name)} × ${it.qty}</span><span>${rs(linePrice(it, cartQty()).total)}</span></div>`; }).join('')}
