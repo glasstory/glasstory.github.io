@@ -213,7 +213,8 @@
       <h2>They scan. They answer. Then it plays.</h2>
       <p class="muted" style="max-width:620px">The QR on the card opens a short quiz only your friend can answer. Get through it and their own mission video opens. Tap one to try it.</p>
       <div class="mrow mt">${[...MS.filter(x => x.set !== 2).slice(0, 1), ...MS.filter(x => x.set === 2), ...MS.filter(x => x.set !== 2).slice(1)].map(mtile).join('')}</div>
-      <p class="mt"><a class="btn ghost" href="#missions">See all ${MS.length} mission samples</a></p>
+      <p class="muted mt" style="font-size:14px;max-width:620px">These are samples. Your mission video is made in the style of whichever card design you choose, any of the 200+, or a new one made for you.</p>
+      <p class="mt"><a class="btn ghost" href="#missions">See all sample missions</a></p>
     </div></section>
     <section><div class="wrap">
       <h2>How it works</h2>
@@ -533,7 +534,7 @@
 
   function videos() {
     app.innerHTML = `<div class="wrap"><section>
-      <div class="band" style="margin-bottom:28px"><div><div class="kick">New · QR Mission</div><h2>They scan. They answer. Then it plays.</h2><p>${MS.length} mission samples with a quiz before the video.</p></div><a class="btn" href="#missions">Try the missions</a></div>
+      <div class="band" style="margin-bottom:28px"><div><div class="kick">New · QR Mission</div><h2>They scan. They answer. Then it plays.</h2><p>Sample missions with a quiz before the video. Yours is made to match the card you choose.</p></div><a class="btn" href="#missions">Try the missions</a></div>
       <h2>Sample QR videos</h2><p class="muted">Every card can come with a QR code that opens a short video, made in the same design as the card. Here are 30 samples across our themes, with a demo narrator voice so you can hear the idea. Real videos use your own photos and <b>your own voice recording</b>, never a computer voice.</p>
       <video class="reel" src="media/sv/showreel.mp4?v=2" controls playsinline preload="none" poster="img/006.jpg"></video>
       <div class="vgrid mt">${[...SV].map(id => { const d = D.find(x => x.id === id); return `<div class="vcell"><video src="media/sv/${id}.mp4?v=2" controls playsinline preload="none" poster="${img(id)}"></video><a href="#design-${id}"><b>${id} · ${esc(d.name)}</b></a><small>${esc(d.theme)}</small></div>`; }).join('')}</div>
@@ -869,12 +870,13 @@
   const mtile = x => `<a class="mtile" href="#m-${x.id}"><img loading="lazy" src="media/mv/${x.id}.jpg" alt="${esc(x.name)} sample"><span class="mplay">▶</span><div><b>${esc(x.name)}</b><small>For a ${esc(x.who.toLowerCase())}</small></div></a>`;
   function missions() {
     app.innerHTML = `<div class="wrap"><section>
-      <div class="kick">QR Mission · ${MS.length} samples</div>
+      <div class="kick">QR Mission · samples</div>
       <h2>They scan. They answer. Then it plays.</h2>
       <p class="muted" style="max-width:640px">With QR Mission, the QR on the card opens a short quiz that only your friend can answer. Get through it and their own mission video opens, made in the same style as their card. Tap any sample to try it the way they would.</p>
-      <h3 class="mt">New: 10 with Indian voices</h3>
+      <p style="max-width:640px" class="mt"><b>These are only samples.</b> You are not limited to these styles: your mission is made to match whichever card design you choose, any of the 200+, or a new style made for you.</p>
+      <h3 class="mt">Sample missions</h3>
       <div class="mgrid mt">${MS.filter(x => x.set === 2).map(mtile).join('')}</div>
-      <h3 class="mt" style="margin-top:34px">The first 10</h3>
+      <h3 class="mt" style="margin-top:34px">More samples</h3>
       <div class="mgrid mt">${MS.filter(x => x.set !== 2).map(mtile).join('')}</div>
       <p class="muted mt" style="font-size:14px;max-width:640px">These are samples: the names and stories are invented and the voice is a demo narrator. In your order the questions, the stories and the voice are yours. We only make QR videos with <b>your own voice recording</b>.</p>
       <p class="mt"><a class="btn" href="#designs">Choose a design</a> &nbsp; <a class="btn ghost" href="#videos">More sample videos</a></p>
