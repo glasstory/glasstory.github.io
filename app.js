@@ -317,7 +317,7 @@
       <form id="f">
         <div class="kick">${d.ref ? 'Custom design' : `Design ${d.id} · ${esc(d.theme)}`}</div>
         <h2>${esc(d.name)}</h2>
-        <p class="muted">Matching QR video style: ${esc(d.video)}</p>
+        <p class="muted">Matching QR video style: ${esc(d.video.replace(/\.$/, ""))}.</p>
         <div class="field"><label>${(window.DNAME || {})[id] ? '✨ Type their name and watch the card change' : 'Who is this design for? (names)'}</label><input type="text" name="who" value="${esc(it.who || '')}" placeholder="e.g. Rohan Mehta, or Rohan, Karan, Dev" autocomplete="off"><div class="hint">${(window.DNAME || {})[id] ? 'The preview shows the first name you type. The stories are samples; your card carries your own. For several people, separate names with commas.' : "Helps us match each person's photos and stories to the right design."}</div></div>
         <div class="field"><label>Number of cards in this design</label>${stepper('qty', it.qty, 1)}<div class="hint">Price per card depends on the total cards in your whole order: ${tierText()}${grpText()}. Different design for each person? Add each design with its own number of cards; they all count towards the total.</div></div>
         ${C.sizes.length > 1 ? `<div class="field"><span class="flabel">Card size</span><div class="opts">
