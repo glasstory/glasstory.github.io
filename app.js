@@ -8,7 +8,7 @@
   const THEMES = [...new Set(D.map(d => d.theme))];
   const STYLES = ['Roast & Stories', 'Heartfelt', 'Memory Lane', 'Superlatives', 'Family & Elders', 'My own labels'];
   const PARTS = ['Layout', 'Colours', 'Fonts', 'Photo frame', 'Background', 'Borders & details'];
-  const STATUSES = ['New', 'Advance paid', 'Content in', 'Proofs sent', 'Approved', 'Printing', 'Delivered', 'Cancelled'];
+  const STATUSES = ['New', 'Advance paid', 'Content in', 'Proofs sent', 'Approved', 'Cutting', 'Printing', 'Packed', 'Dispatched', 'Delivered', 'Cancelled'];
   const sizeOf = it => C.sizes.find(z => z.id === it.size) || C.sizes[0];
   // short code that changes if the total changes; shown in WhatsApp and on the orders page
   const checkCode = (id, total) => { let h = 5381; for (const ch of id + '|' + Math.round(total)) h = ((h * 33) ^ ch.charCodeAt(0)) >>> 0; return h.toString(36).toUpperCase().slice(-4).padStart(4, '0'); };
@@ -497,7 +497,7 @@
       save('gs_cust', { name: fd.name, phone: fd.phone, email: fd.email, address: fd.address });
       const dt = new Date(), id = 'GS-' + dt.toISOString().slice(2, 10).replace(/-/g, '') + '-' + Math.random().toString(36).slice(2, 6).toUpperCase();
       const order = { id, at: dt.toISOString(), customer: fd, items: cart.map(x => { if (!x.palette) return x; const y = { ...x, colours: [palLabel(+x.palette), x.colours].filter(Boolean).join(' · ') }; delete y.palette; return y; }), total: Math.round(t), advance: Math.round(Math.round(t) * C.advancePct / 100) };
-      order.check = checkCode(id, t); order.text = waText(order);
+      order.ckey = [...crypto.getRandomValues(new Uint8Array(10))].map(x => 'abcdefghjkmnpqrstuvwxyz23456789'[x % 31]).join(''); order.check = checkCode(id, t); order.text = waText(order);
       let orders = load('gs_orders', []); if (!Array.isArray(orders)) orders = []; orders = orders.slice(-30); orders.push(order); save('gs_orders', orders);
       if (C.sheetWebhook) { try { fetch(C.sheetWebhook, { method: 'POST', mode: 'no-cors', body: JSON.stringify(order) }); } catch (err) {} }
       setCart([]); location.hash = '#done-' + id;
@@ -512,6 +512,7 @@
     o.items.forEach((it, i) => { const d = D.find(x => x.id === it.design); L.push(`${i + 1}. Design ${d.id} ${d.name}: ${rs(linePrice(it, o.items.reduce((s, x) => s + (+x.qty || 0), 0)).total)}`); itemSummary(it).forEach(s => L.push('   - ' + s)); });
     { const q = o.items.reduce((s, x) => s + (+x.qty || 0), 0), d = o.items.reduce((s, it) => s + linePrice(it, q).disc, 0); if (d) L.push(`Includes group discount: − ${rs(d)}`); }
     L.push('', `Total ${rs(o.total)} · Advance ${rs(o.advance)}`, `Check code: ${checkCode(o.id, o.total)}`, 'I will pay the advance by UPI and send the screenshot here.');
+    if (o.ckey) L.push('', `My page for photos and stories: ${contentUrl(o.id, o.ckey)}`);
     return L.join('\n');
   }
 
@@ -527,7 +528,7 @@
       <div class="stepbox"><h3>1 · Send the order on WhatsApp</h3><p class="muted">This sends us your full order. Nothing is booked until we receive it.</p><p class="mt"><a class="btn wa" href="${wa}" target="_blank" rel="noopener">Send order on WhatsApp</a></p></div>
       <div class="stepbox"><h3>2 · Pay the ${C.advancePct}% advance: ${rs(o.advance)}</h3>
         <div class="pay mt"><div id="qr"></div><div><p>Scan with any UPI app, or tap below on your phone.</p><p class="mt"><b>UPI ID:</b> ${esc(C.upiId)}<br><b>Amount:</b> ${rs(o.advance)}<br><b>Note:</b> ${esc(o.id)}</p><p class="mt"><a class="btn dark" href="${upi}">Pay with UPI app</a></p><p class="muted mt" style="font-size:13px">Send the payment screenshot on the same WhatsApp chat. Your slot is confirmed once we see it.</p></div></div></div>
-      <div class="stepbox"><h3>3 · Send stories and photos</h3><p class="muted">Fill the form once for each person on your cards. Then send 1–3 photos per person (and voice notes, if you chose a QR video) on WhatsApp with your order number. Your production slot starts when all content is in.</p><p class="mt"><a class="btn ghost" href="${esc(C.contentFormUrl)}" target="_blank" rel="noopener">Open the content form</a></p></div>
+      <div class="stepbox"><h3>3 · Add your photos and stories</h3><p class="muted">One private page for this order, with a section for each card. Type the stories, add the photos and record any voice notes there. It saves as you go, and the same link is in your WhatsApp message. Your delivery time starts when everything is in.</p><p class="mt"><a class="btn" href="${o.ckey ? '#content-' + esc(o.id) + '.' + esc(o.ckey) : esc(C.contentFormUrl)}">Add photos and stories</a></p></div>
     </section></div>`;
     try { const q = qrcode(0, 'M'); q.addData(upi); q.make(); $('#qr').innerHTML = q.createImgTag(5, 8, 'UPI QR'); } catch (e) { $('#qr').textContent = ''; }
   }
@@ -565,7 +566,7 @@
   function faq() {
     const Q = [
       ['What exactly do I get?', `A personalised A4 glass card with polished edges on a plywood stand for each person, in the design you choose. QR video and finishes are optional.`],
-      ['How do I send the stories and photos?', 'After ordering you get a form link. Fill it once per person: their name, the box texts, the main story, a clear solo photo, and (for QR videos) more photos, clips and the voice recording.'],
+      ['How do I send the stories and photos?', 'After ordering you get one private page with a section for each card. Type the stories, add a clear solo photo and, for QR videos, more photos, clips and your voice recording. You can record the voice on the page itself. It saves as you go.'],
       ['Do you record the voice for the QR video?', C.qrVoiceNote + ' For QR Mission we send you a short script to read. A phone voice note is fine.'],
       ['Can I change the text after seeing the proof?', 'Yes. 3 changes per card are free at proof stage. Each further change is ₹100. Changes after printing need a reprint at the full card price.'],
       ['When do you start?', `Once the ${C.advancePct}% advance is paid and all content is received. Late content moves the delivery date.`],
@@ -686,6 +687,14 @@
   }
 
   // ---------- orders page (owner only) ----------
+  const stMsg = r => { const n = r.name || '', o = `your Glasstory order ${r.id}`, k = (r.details || {}).ckey; return ({
+    'New': `Hi ${n}, thank you for ${o}. To book your slot, please pay the ${C.advancePct}% advance of ${rs(r.advance)} by UPI to ${C.upiId} and send the screenshot here.`,
+    'Advance paid': `Hi ${n}, we have received the advance for ${o}. Your slot is booked.` + (k ? ` Next, please add your photos and stories here:\n${contentUrl(r.id, k)}\n\nYour delivery time starts when everything is in.` : ''),
+    'Content in': `Hi ${n}, all the content for ${o} is in. We are designing your cards now and will send the proofs for your approval.`,
+    'Cutting': `Hi ${n}, ${o} is approved and the glass is being cut.`, 'Printing': `Hi ${n}, the cards for ${o} are being printed.`,
+    'Packed': `Hi ${n}, ${o} is packed and ready. Please pay the balance using your proof page, and we will dispatch it.`,
+    'Dispatched': `Hi ${n}, ${o} is on its way. Please open the box carefully, as it is glass.`,
+    'Delivered': `Hi ${n}, hope everyone loved the cards. We would love to see their reactions. If you post, please tag @${C.instagram}.` })[r.status] || ''; };
   function admin() {
     if (!C.sheetWebhook) {
       app.innerHTML = `<div class="wrap"><section style="max-width:720px"><h2>Orders</h2><div class="warn">The orders page is not connected yet. Follow "Orders page setup" in README.txt, then paste the web-app link into config.js → sheetWebhook.</div></section></div>`; return;
@@ -716,8 +725,8 @@
           <ul class="olist">${body}</ul>
           ${isQ ? '' : `<p class="muted" style="font-size:14px">Advance ${rs(r.advance)} · Check code <b>${esc(checkCode(r.id, r.total))}</b> (must match the customer's WhatsApp)</p>`}
           <div class="oact"><select data-st="${esc(r.id)}">${STATUSES.map(s => `<option ${s === r.status ? 'selected' : ''}>${s}</option>`).join('')}</select>
-            <a class="btn wa" href="https://wa.me/91${esc(String(r.phone).replace(/\D/g, '').slice(-10))}" target="_blank" rel="noopener">WhatsApp</a>
-            ${isQ ? '' : `<button class="btn ghost" data-q="${esc(r.id)}">Quote PDF</button><a class="btn dark" href="#aproof-${esc(r.id)}">Proofs</a>`}</div></details>`;
+            <a class="btn wa" href="${isQ ? `https://wa.me/91${esc(String(r.phone).replace(/\D/g, '').slice(-10))}` : esc(waTo(r.phone, stMsg(r)))}" target="_blank" rel="noopener">WhatsApp${!isQ && stMsg(r) ? ' update' : ''}</a>
+            ${isQ ? '' : `<button class="btn ghost" data-q="${esc(r.id)}">Quote PDF</button><a class="btn dark" href="#acontent-${esc(r.id)}">Content${r.content ? ' ✓' : ''}</a><a class="btn dark" href="#aproof-${esc(r.id)}">Proofs</a><a class="btn dark" href="#job-${esc(r.id)}">Job sheet</a>`}</div></details>`;
       }).join('') || '<p class="muted">No orders here.</p>';
     };
     const fetchRows = async () => {
@@ -733,7 +742,11 @@
     $('#af').onclick = e => { const t = e.target.dataset.t; if (t) { filter = t; draw(); } };
     $('#aq').oninput = e => { term = e.target.value.toLowerCase().trim(); draw(); };
     $('#list').addEventListener('change', e => {
-      const id = e.target.dataset.st; if (!id) return; const st = e.target.value;
+      const id = e.target.dataset.st; if (!id) return; const st = e.target.value, row = rows.find(r => r.id === id), ix = x => STATUSES.indexOf(x);
+      if (row.type !== 'printed-glass' && st !== 'Cancelled') {
+        const why = ix(st) >= ix('Cutting') && ix(row.status) < ix('Approved') ? 'The customer has NOT signed off the proofs. Cutting or printing now is at our own risk.' : ix(st) >= ix('Dispatched') && ix(row.status) < ix('Dispatched') ? 'Has the balance been received? Cards go out only after full payment.' : '';
+        if (why && !confirm(why + '\n\nChange the status to "' + st + '"?')) { e.target.value = row.status; return; }
+      }
       fetch(C.sheetWebhook, { method: 'POST', mode: 'no-cors', body: JSON.stringify({ action: 'status', pin, id, status: st }) });
       rows.find(r => r.id === id).status = st; toast('Status saved'); draw();
     });
@@ -857,6 +870,183 @@
     draw();
   }
 
+  // ---------- customer content page ----------
+  const contentUrl = (id, t) => `${location.origin}${location.pathname}#content-${id}.${t}`;
+  const CLIM = { solo: 3, together: 8, voice: 3, clip: 4, logo: 4 };
+  const CFL = [
+    ['name', 'Name on the card', 'Exactly as it should be printed', 1, 1], ['nick', 'Nickname or funny title', 'e.g. The Human Alarm Clock', 0, 1],
+    ['rel', 'How do you know them?', 'e.g. School friends since 2010', 0, 1], ['good', 'What are they known for?', 'Their best quality or a talent they brag about', 0],
+    ['habit', 'A funny habit or weakness', 'Always late, never replies, steals fries…', 0], ['role', 'Their role or duty', 'e.g. In charge of keeping the groom on time', 0],
+    ['story', 'The main story', 'One real incident you both still laugh about, or a memory that matters. Rough points are fine; we write it properly.', 1],
+    ['line', 'Closing line or message', 'The last thing you want them to read', 0], ['avoid', 'Anything we must avoid?', 'Names, topics or jokes that should not appear', 0]];
+  const cMissing = c => { // what a card still needs; {now: must have, later: can follow}
+    if (c.data.same) return { now: [], later: [] };
+    const n = k => c.files.filter(f => f.kind === k).length, now = [], later = [];
+    if (!c.data.name) now.push('name'); if (!c.data.story) now.push('main story'); if (!n('solo')) now.push('1 clear solo photo');
+    if (c.qr !== 'none' && n('together') < 4) now.push(`${4 - n('together')} more photo${n('together') === 3 ? '' : 's'} together`);
+    if (c.qr === 'voice' && !n('voice')) now.push('your voice note');
+    if (c.qr === 'mission') { if (!c.data.quiz) now.push('quiz questions'); if (!n('voice')) later.push('your voice recording (after we send the script)'); if (n('clip') < 2) later.push('2 or more short video clips'); }
+    return { now, later };
+  };
+  const readFile = f => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(f); });
+  // big photos are resized to 3500 px (plenty for A4); anything the browser can't open goes up as it is
+  const photoData = f => new Promise(ok => { const im = new Image(), u = URL.createObjectURL(f), raw = () => { URL.revokeObjectURL(u); readFile(f).then(d => ok({ d, short: 0 })); };
+    im.onerror = raw; im.onload = () => { const s = Math.min(im.width, im.height), k = Math.min(1, 3500 / Math.max(im.width, im.height)); if (k === 1 && f.size < 6e6) { URL.revokeObjectURL(u); return readFile(f).then(d => ok({ d, short: s })); }
+      const c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); ok({ d: c.toDataURL('image/jpeg', .93), short: s }); }; im.src = u; });
+
+  async function content(arg) {
+    const cut = arg.lastIndexOf('.'), id = arg.slice(0, cut), t = arg.slice(cut + 1);
+    app.innerHTML = `<div class="wrap"><section style="max-width:820px"><p class="muted">Loading your order…</p></section></div>`;
+    const waHelp = `https://wa.me/${C.whatsapp}?text=${encodeURIComponent('Hi, about the photos and stories for order ' + id)}`;
+    const stop = msg => { app.innerHTML = `<div class="wrap"><section style="max-width:720px"><h2>Photos &amp; stories</h2><div class="warn">${msg}</div><p class="mt"><a class="btn wa" href="${waHelp}" target="_blank" rel="noopener">WhatsApp us</a></p></section></div>`; };
+    let st = null;
+    for (let k = 0; k < 4 && !(st && st.ok); k++) { try { st = await api({ content: id, t }); } catch (e) { st = { ok: false, err: 'net' }; } if (st.ok || !st.err) break; if (st.err === 'link' && !load('gs_orders', []).some?.(x => x && x.id === id)) break; if (k < 3) await new Promise(r => setTimeout(r, 2500)); }
+    if (!location.hash.startsWith('#content-')) return;
+    if (!st.ok && !st.err) return stop(`This page is being set up. For now, please <a href="${esc(C.contentFormUrl)}" target="_blank" rel="noopener">fill this form</a> once per person, and send the photos on WhatsApp as a Document with your order number ${esc(id)}.`);
+    if (!st.ok) return stop(st.err === 'net' ? 'Could not load your order. Check your internet and refresh.' : 'We could not find this order. Please use the link from your order page, or message us.');
+    const dk = 'gs_c_' + id, draft = load(dk, {}); let busy = 0; const openSet = new Set();
+    const get = n => n ? st.cards[n - 1] : st.all;
+    const absorb = r => { st = r; [st.all, ...st.cards].forEach(c => { if (draft[c.card]) c.data = { ...c.data, ...draft[c.card] }; }); }; absorb(st);
+    const first = st.cards.find(c => cMissing(c).now.length); openSet.add(first ? first.card : 1);
+    const thumbs = {};
+    const fileBox = (c, kind, title, hint, accept) => { const fs = c.files.filter(f => f.kind === kind), can = st.open || ((kind === 'voice' || kind === 'clip') && st.voiceOpen);
+      return `<div class="cfile"><div class="cfh"><b>${title}</b><span class="muted">${fs.length} of ${CLIM[kind]}</span></div><p class="muted">${hint}</p>
+        ${fs.length ? `<ul>${fs.map(f => `<li>${thumbs[f.id] ? `<img src="${thumbs[f.id]}" alt="">` : ''}<span>✓ ${esc(f.name)}</span>${can ? `<button type="button" class="linkbtn" data-rm="${esc(f.id)}" data-n="${c.card}">Remove</button>` : ''}</li>`).join('')}</ul>` : ''}
+        ${can && fs.length < CLIM[kind] ? `<div class="cfb"><label class="btn ghost sm">Add file${CLIM[kind] - fs.length > 1 ? 's' : ''}<input type="file" hidden multiple accept="${accept}" data-up="${kind}" data-n="${c.card}"></label>${kind === 'voice' && window.MediaRecorder && navigator.mediaDevices ? `<button type="button" class="btn ghost sm" data-rec="${c.card}">● Record now</button>` : ''}</div>` : ''}</div>`; };
+    const fld = (c, [k, label, ph, req, short]) => `<div class="field"><label for="f${c.card}${k}">${label}${req ? ' <em>needed</em>' : ''}</label>${short ? `<input type="text" id="f${c.card}${k}" maxlength="200" data-f="${k}" data-n="${c.card}" placeholder="${esc(ph)}" value="${esc(c.data[k] ?? (k === 'name' ? c.who : ''))}" ${st.open ? '' : 'disabled'}>` : `<textarea id="f${c.card}${k}" maxlength="3000" data-f="${k}" data-n="${c.card}" placeholder="${esc(ph)}" ${st.open ? '' : 'disabled'}>${esc(c.data[k])}</textarea>`}</div>`;
+    const pillOf = c => { const m = cMissing(c); return m.now.length ? `<span class="pill pw">${m.now.length} to add</span>` : m.later.length ? '<span class="pill pa">Ready · voice or clips to follow</span>' : '<span class="pill pa">Complete</span>'; };
+    const missTxt = c => { const m = cMissing(c); return m.now.length ? `Still needed: ${m.now.join(', ')}.` : m.later.length ? `Can follow later: ${m.later.join(', ')}.` : c.data.same ? `Same as card ${esc(c.data.same)}.` : 'Everything is in for this card.'; };
+    const cardBody = c => c.data.same && st.open === false ? `<p class="muted">Same as card ${esc(c.data.same)}.</p>` : `
+        ${c.card > 1 ? `<div class="field"><label>Is this an exact copy of another card?</label><select data-f="same" data-n="${c.card}" ${st.open ? '' : 'disabled'}><option value="">No, it has its own content</option>${st.cards.filter(x => x.card < c.card && !x.data.same).map(x => `<option value="${x.card}" ${String(c.data.same) === String(x.card) ? 'selected' : ''}>Yes, same as card ${x.card}${x.data.name || x.who ? ' · ' + esc(x.data.name || x.who) : ''}</option>`).join('')}</select></div>` : ''}
+        ${c.data.same ? '' : `${CFL.map(f => fld(c, f)).join('')}
+        ${fileBox(c, 'solo', 'Clear solo photo <em>needed</em>', 'Face visible, facing the camera, no filters or screenshots. This one gets printed.', 'image/*')}
+        ${c.qr === 'none' ? fileBox(c, 'together', 'Photos together (optional)', 'If you want one on the card.', 'image/*') : fileBox(c, 'together', 'Photos of you together <em>4 to 8</em>', 'For the QR video.', 'image/*')}
+        ${c.qr === 'mission' ? fld(c, ['quiz', 'Quiz: 3 questions only they can answer', 'One per line, with the answer.\ne.g. Where did we first meet? · Football ground', 1]) : ''}
+        ${c.qr === 'voice' ? fileBox(c, 'voice', 'Your voice note <em>needed</em>', '30 to 40 seconds in your own voice. Quiet room, fan off, phone about 15 cm from your mouth. Say their name at the start.', 'audio/*,.m4a,.mp3,.ogg,.opus,.wav,.aac') : ''}
+        ${c.qr === 'mission' ? fileBox(c, 'voice', 'Your voice recording', 'We send you a short script first. Record it here afterwards, in your own voice.', 'audio/*,.m4a,.mp3,.ogg,.opus,.wav,.aac') + fileBox(c, 'clip', 'Short video clips', '2 to 4 clips of 3 to 10 seconds each, up to 20 MB per clip.', 'video/*') : ''}`}`;
+    const summary = () => { const left = st.cards.filter(c => cMissing(c).now.length); return { left, done: st.cards.length - left.length }; };
+    const draw = () => {
+      const ae = document.activeElement, keep = ae && ae.dataset && ae.dataset.f ? [ae.id, ae.selectionStart, ae.selectionEnd] : null, sy = window.scrollY;
+      const s = summary(), pct = Math.round(s.done / st.cards.length * 100);
+      app.innerHTML = `<div class="wrap"><section style="max-width:820px" class="cpage">
+        <div class="kick">Order ${esc(st.id)}</div><h2>Your photos &amp; stories</h2>
+        ${!st.open ? `<div class="okbox">Your content is locked because we're already working on your cards.${st.voiceOpen ? ' You can still add voice recordings and clips.' : ''} Need a change? <a href="${waHelp}" target="_blank" rel="noopener">WhatsApp us</a>.</div>`
+          : st.submitted ? `<div class="okbox">Submitted on <b>${esc(st.submitted)}</b>. You can still edit until we start designing.</div>`
+          : `<p class="muted">Fill in one section per card. It saves as you go, so you can stop and come back with the same link.</p>`}
+        <div class="cbar mt"><i style="width:${pct}%"></i></div><p class="muted" id="cprog">${s.done} of ${st.cards.length} card${st.cards.length === 1 ? '' : 's'} ready</p>
+        ${st.cards.map(c => `<details class="ccard" data-card="${c.card}" ${openSet.has(c.card) ? 'open' : ''}><summary><div><b>Card ${c.card}${c.data.name || c.who ? ' · ' + esc(c.data.name || c.who) : ''}</b><br><span class="muted">${esc(c.design === 'REF' ? 'Your own reference' : 'Design ' + c.design)} · ${esc(QRN[c.qr].split(' (')[0])}</span></div><span class="cpill">${pillOf(c)}</span></summary>
+          <div class="cbody">${cardBody(c)}<p class="cmiss">${missTxt(c)}</p></div></details>`).join('')}
+        <details class="ccard" data-card="0" ${openSet.has(0) ? 'open' : ''}><summary><div><b>For all cards</b><br><span class="muted">Event line, logo, anything common${st.ref ? ' · your reference screenshot' : ''}</span></div><span class="cpill"><span class="pill">Optional</span></span></summary><div class="cbody">
+          ${fld(st.all, ['from', 'Who are the cards from?', 'e.g. Rohan, or Team Finance', 0, 1])}${fld(st.all, ['event', 'Event line or hashtag', 'e.g. Goa, 14 February · #RohanKiShaadi', 0, 1])}
+          ${fld(st.all, ['note', 'Note for all cards', 'Tone, language, family-friendly or not, colours…', 0])}
+          ${fileBox(st.all, 'logo', st.ref ? 'Reference screenshot, logo or your own photo' : 'Logo or your own photo', st.ref ? 'We make an original design inspired by it.' : 'If the same logo or photo goes on every card.', 'image/*')}</div></details>
+        ${st.open ? `<div class="stepbox mt" id="csub"><h3>${st.submitted ? 'Changed something? Submit again' : 'All done? Submit'}</h3><div id="cleft"></div>
+          <label class="check"><input type="checkbox" id="cok"> Everyone on these cards would be comfortable with these photos and stories being printed.</label>
+          <button type="button" class="btn block mt" id="cgo">Submit to Glasstory</button><p class="muted mt" style="font-size:13px">Your delivery time is counted from the day everything needed is in and the advance is paid.</p></div>` : ''}
+        <p class="mt"><a class="btn wa" href="${waHelp}" target="_blank" rel="noopener">Need help? WhatsApp us</a></p></section></div><div class="csave" id="csave" role="status"></div>`;
+      leftBox();
+      app.querySelectorAll('.ccard').forEach(d => d.ontoggle = () => { const n = +d.dataset.card; d.open ? openSet.add(n) : openSet.delete(n); });
+      const go = $('#cgo'); if (go) go.onclick = submit;
+      if (keep) { const f = document.getElementById(keep[0]); if (f) { f.focus({ preventScroll: true }); try { f.setSelectionRange(keep[1], keep[2]); } catch (e) {} } } window.scrollTo(0, sy);
+    };
+    const leftBox = () => { const b = $('#cleft'); if (!b) return; const s = summary(); b.innerHTML = s.left.length ? `<div class="warn">${s.left.slice(0, 6).map(c => `<b>Card ${c.card}</b>: ${esc(cMissing(c).now.join(', '))}`).join('<br>')}${s.left.length > 6 ? `<br>and ${s.left.length - 6} more cards` : ''}</div>` : '<p class="muted">Everything we need is in.</p>'; };
+    const refresh = n => { const c = get(n), d = app.querySelector(`.ccard[data-card="${n}"]`); if (n && d) { d.querySelector('.cpill').innerHTML = pillOf(c); d.querySelector('.cmiss').textContent = missTxt(c); } const s = summary(); $('#cprog').textContent = `${s.done} of ${st.cards.length} card${st.cards.length === 1 ? '' : 's'} ready`; app.querySelector('.cbar i').style.width = s.done / st.cards.length * 100 + '%'; leftBox(); };
+    const say = (m, bad) => { const b = $('#csave'); if (b) { b.textContent = m; b.className = 'csave' + (m ? ' on' : '') + (bad ? ' bad' : ''); } };
+    const timers = {}, saving = {};
+    const push = async n => { clearTimeout(timers[n]); delete timers[n]; if (!draft[n]) return true; if (saving[n]) { await saving[n]; if (!draft[n]) return true; }
+      const c = get(n), snap = JSON.stringify(draft[n]); say('Saving…');
+      saving[n] = (async () => { try { const r = await apiPost({ action: 'contentSave', id, t, card: n, data: { ...c.data } }); if (!r.ok) throw r; if (JSON.stringify(draft[n]) === snap) { delete draft[n]; save(dk, draft); } say('Saved'); setTimeout(() => say(''), 1500); return true; } catch (e) { say(e && e.err === 'locked' ? 'Locked: we have started designing' : 'Not saved yet. Check your internet.', true); return false; } })();
+      const ok = await saving[n]; delete saving[n]; return ok; };
+    const edit = e => { const k = e.target.dataset.f; if (!k) return; const n = +e.target.dataset.n, c = get(n); c.data[k] = e.target.value; if (n && c.who && c.data.name == null) c.data.name = c.who; draft[n] = { ...c.data }; save(dk, draft); clearTimeout(timers[n]); timers[n] = setTimeout(() => push(n), 1600); if (k === 'same') { draw(); push(n); } else refresh(n); };
+    st.cards.forEach(c => { if (c.who && c.data.name == null) c.data.name = c.who; });
+    const sendFile = async (n, kind, name, data) => { await push(n); const r = await apiPost({ action: 'contentFile', id, t, card: n, kind, name, data }); if (!r.ok) throw r; const old = new Set(get(n).files.map(f => f.id)); absorb(r); st.cards.forEach(c => { if (c.who && c.data.name == null) c.data.name = c.who; }); return get(n).files.find(f => !old.has(f.id)); };
+    const ERR = { size: 'That file is too big. Send it on WhatsApp as a Document.', max: 'You have reached the limit for this section.', type: 'That file type is not supported.', locked: 'We have started designing. Please WhatsApp us.' };
+    const upload = async (n, kind, list) => {
+      const room = CLIM[kind] - get(n).files.filter(f => f.kind === kind).length, fs = [...list].slice(0, room); if (list.length > room) toast(`Only ${room} more can be added here`);
+      busy++; let small = 0;
+      for (let i = 0; i < fs.length; i++) { const f = fs[i]; say(`Uploading ${i + 1} of ${fs.length}… keep this page open`);
+        try { let d; if (/^image\//.test(f.type) || /\.(heic|heif|jpe?g|png|webp)$/i.test(f.name)) { const p = await photoData(f); d = p.d; if (p.short && p.short < 1200 && kind === 'solo') small++; if (d.startsWith('data:application') || d.startsWith('data:;')) d = d.replace(/^data:[^;]*/, 'data:image/heic'); } else { if (f.size > 20.5e6) throw { err: 'size' }; d = await readFile(f); if (!/^data:(audio|video)/.test(d)) d = d.replace(/^data:[^;]*/, kind === 'clip' ? 'data:video/mp4' : 'data:audio/mpeg'); }
+          if (d.length * .75 > 20.9e6) throw { err: 'size' };
+          const nf = await sendFile(n, kind, f.name, d); if (nf && /^image\/(jpeg|png|webp)/.test(f.type)) thumbs[nf.id] = URL.createObjectURL(f);
+        } catch (e) { toast(ERR[e && e.err] || 'Upload failed. Please try again.'); } }
+      busy--; say(''); draw(); if (small) toast('That photo is small and may print soft. Send a bigger one if you have it.');
+    };
+    const submit = async () => {
+      if (!$('#cok').checked) { toast('Please tick the box to confirm'); return; } if (busy) { toast('Please wait for the upload to finish'); return; }
+      const s = summary(); if (s.left.length && !confirm(`${s.left.length} card${s.left.length === 1 ? ' is' : 's are'} still missing something. We can't start those until it's in. Submit anyway?`)) return;
+      const b = $('#cgo'); b.disabled = true; b.textContent = 'Submitting…';
+      try { for (const n of Object.keys(draft)) if (!await push(+n)) throw 0; const miss = st.cards.map(c => { const m = cMissing(c), a = [...m.now, ...m.later]; return a.length ? `Card ${c.card}${c.data.name ? ' (' + c.data.name + ')' : ''}: ${a.join(', ')}` : ''; }).filter(Boolean).join('\n');
+        const r = await apiPost({ action: 'contentSubmit', id, t, missing: miss }); if (!r.ok) throw r; absorb(r); draw(); window.scrollTo(0, 0); toast('Submitted. Thank you!'); }
+      catch (e) { toast('Could not submit. Please try again.'); b.disabled = false; b.textContent = 'Submit to Glasstory'; }
+    };
+    let rec = null;
+    const record = async (b, n) => {
+      if (rec) { rec.stop(); return; }
+      let ms; try { ms = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e) { toast('Allow the microphone, or add an audio file instead'); return; }
+      const parts = [], t0 = Date.now(); rec = new MediaRecorder(ms); rec.ondataavailable = e => e.data.size && parts.push(e.data);
+      const tick = setInterval(() => { const s = Math.round((Date.now() - t0) / 1000); if (b.isConnected) b.textContent = `■ Stop · ${s}s`; if (s >= 120 && rec) rec.stop(); }, 500); busy++; b.classList.add('rec'); b.textContent = '■ Stop · 0s';
+      rec.onstop = async () => { clearInterval(tick); ms.getTracks().forEach(x => x.stop()); const ty = (rec.mimeType || 'audio/webm').split(';')[0]; rec = null; busy--; const blob = new Blob(parts, { type: ty }); await upload(n, 'voice', [new File([blob], `recording.${/mp4/.test(ty) ? 'm4a' : /ogg/.test(ty) ? 'ogg' : 'webm'}`, { type: ty.replace('video/', 'audio/') })]); };
+      rec.start();
+    };
+    app.oninput = edit; app.onchange = e => { const k = e.target.dataset.up; if (k && e.target.files.length) { upload(+e.target.dataset.n, k, e.target.files); return; } };
+    app.onclick = async e => { const b = e.target; if (b.dataset.rec) return record(b, +b.dataset.rec);
+      if (b.dataset.rm) { if (!confirm('Remove this file?')) return; b.disabled = true; try { const r = await apiPost({ action: 'contentRemove', id, t, card: +b.dataset.n, file: b.dataset.rm }); if (!r.ok) throw r; absorb(r); draw(); } catch (x) { toast('Could not remove it. Try again.'); b.disabled = false; } } };
+    draw();
+  }
+
+  // ---------- content check (owner only) ----------
+  const adminLoad = async (id, title) => {
+    const pin = load('gs_pin', ''); if (!pin) { location.hash = '#admin'; return null; }
+    app.innerHTML = `<div class="wrap"><section style="max-width:900px"><p class="muted">Loading…</p></section></div>`; let st; try { st = await api({ contentFor: id, pin }); } catch (e) { st = { ok: false }; }
+    if (!st.ok) { app.innerHTML = `<div class="wrap"><section><h2>${title}</h2><div class="warn">${st.err ? 'Could not load this order. Open it again from the Orders page.' : 'The order script needs its update before this page works.'}</div><p class="mt"><a class="btn" href="#admin">Orders</a></p></section></div>`; return null; }
+    st.pin = pin; return st;
+  };
+  const waTo = (phone, msg) => `https://wa.me/91${String(phone).replace(/\D/g, '').slice(-10)}?text=${encodeURIComponent(msg)}`;
+  async function acontent(id) {
+    let st = await adminLoad(id, 'Content'); if (!st) return;
+    const KN = { solo: 'Solo photo', together: 'Together', voice: 'Voice', clip: 'Clip', logo: 'Logo / reference' }, LB = { nick: 'Known as', rel: 'How they know each other', good: 'Known for', habit: 'Funny habit', role: 'Role / duty', story: 'Main story', line: 'Closing line', avoid: 'AVOID', quiz: 'Quiz', event: 'Event line', from: 'From', note: 'Note' };
+    const files = c => c.files.length ? `<p class="aflinks">${c.files.map(f => `<a href="${esc(f.link)}" target="_blank" rel="noopener">${KN[f.kind]} · ${esc(f.name)}</a>`).join('')}</p>` : '<p class="muted">No files yet.</p>';
+    const text = c => Object.entries(LB).filter(([k]) => c.data[k]).map(([k, l]) => `<li><b>${l}</b>: ${esc(c.data[k]).replace(/\n/g, '<br>')}</li>`).join('');
+    const link = contentUrl(st.id, st.token), miss = st.cards.map(c => ({ c, m: cMissing(c) })), left = miss.filter(x => x.m.now.length), later = miss.filter(x => !x.m.now.length && x.m.later.length);
+    const ask = `Hi ${st.name}, to start your Glasstory order ${st.id} we need the photos and stories for each card. Everything goes on this one private page, and it saves as you go:\n${link}\n\nYour delivery time is counted from the day everything is in.`;
+    const remind = `Hi ${st.name}, your Glasstory order ${st.id} is almost ready to start. Still needed:\n${[...left.map(x => `• Card ${x.c.card}${x.c.data.name || x.c.who ? ' (' + (x.c.data.name || x.c.who) + ')' : ''}: ${x.m.now.join(', ')}`), ...later.map(x => `• Card ${x.c.card}${x.c.data.name ? ' (' + x.c.data.name + ')' : ''}: ${x.m.later.join(', ')}`)].slice(0, 25).join('\n')}\n\nAdd it here:\n${link}`;
+    app.innerHTML = `<div class="wrap"><section style="max-width:900px"><p><a href="#admin">← Orders</a></p><h2>Content · ${esc(st.id)} · ${esc(st.name)}</h2>
+      <div class="astats"><div><b>${st.cards.length - left.length}/${st.cards.length}</b>cards ready</div><div><b>${st.submitted ? 'Yes' : 'No'}</b>submitted${st.submitted ? ' ' + esc(st.submitted) : ''}</div><div><b>${[st.all, ...st.cards].reduce((a, c) => a + c.files.length, 0)}</b>files in</div><div><b>${esc(st.status)}</b>status</div></div>
+      ${st.status === 'New' ? '<div class="warn mt">The advance is not marked as paid. Don\'t start designing yet.</div>' : ''}
+      <div class="stepbox mt"><h3>Customer's upload link</h3><p style="word-break:break-all"><a href="${esc(link)}" target="_blank" rel="noopener">${esc(link)}</a></p><p class="mt btnrow"><a class="btn wa" href="${waTo(st.phone, ask)}" target="_blank" rel="noopener">Send link on WhatsApp</a>${left.length || later.length ? `<a class="btn wa" href="${waTo(st.phone, remind)}" target="_blank" rel="noopener">Remind what's missing</a>` : ''}${st.folder ? `<a class="btn ghost" href="${esc(st.folder)}" target="_blank" rel="noopener">Open Drive folder</a>` : ''}</p></div>
+      ${text(st.all) || st.all.files.length ? `<div class="pcard"><div class="phead"><b>For all cards</b></div><ul class="olist">${text(st.all)}</ul>${files(st.all)}</div>` : ''}
+      ${miss.map(({ c, m }) => `<div class="pcard"><div class="phead"><b>Card ${c.card} · ${esc(c.data.name || c.who || 'No name yet')}</b><span class="muted">Design ${esc(c.design)} · ${esc(QRN[c.qr].split(' (')[0])}</span><span class="pill ${m.now.length ? 'pw' : 'pa'}">${m.now.length ? 'Incomplete' : m.later.length ? 'Can start' : 'Complete'}</span></div>
+        ${c.data.same ? `<p>Same as card ${esc(c.data.same)}.</p>` : `${m.now.length ? `<p class="warn">Missing: ${esc(m.now.join(', '))}</p>` : ''}${m.later.length ? `<p class="muted">To follow: ${esc(m.later.join(', '))}</p>` : ''}<ul class="olist">${text(c)}</ul>${files(c)}`}</div>`).join('')}
+      <p class="muted mt" style="font-size:13px">Drive links open when you are signed in as ${esc(C.email)}.</p>
+      ${['Delivered', 'Cancelled'].includes(st.status) ? '<p class="mt" style="text-align:right"><button class="linkbtn" id="cpur" style="color:#b3261e">Delete the customer\'s raw files</button></p>' : ''}</section></div>`;
+    const p = $('#cpur'); if (p) p.onclick = async () => { if (prompt('This moves all photos, voice notes and clips for this order to the bin. We promise customers this within 60 days of delivery. Type DELETE to confirm.') !== 'DELETE') return; try { const r = await apiPost({ action: 'contentPurge', pin: st.pin, id }); if (!r.ok) throw r; toast('Raw files deleted'); acontent(id); } catch (e) { toast('Could not delete. Try again.'); } };
+  }
+
+  // ---------- workshop job sheet (owner only) ----------
+  async function jobsheet(id) {
+    const st = await adminLoad(id, 'Job sheet'); if (!st) return; let pr = {}; try { pr = await api({ proofsFor: id, pin: st.pin }); } catch (e) {}
+    if (!pr.ok) { app.innerHTML = `<div class="wrap"><section><h2>Job sheet</h2><div class="warn">Could not load the approvals for this order, so the job sheet is not shown. Refresh and try again.</div></section></div>`; return; }
+    const signed = !!pr.signed, by = {}; st.cards.forEach(c => { const f = (C.finishes.find(x => x.id === c.finish) || C.finishes[0]).id; by[f] = (by[f] || 0) + 1; });
+    const FN = f => f === 'clear' ? 'Clear' : (C.finishes.find(x => x.id === f) || {}).name || f, sp = n => Math.ceil(n / 8);
+    const qty = st.cards.length, spare = Object.values(by).reduce((a, n) => a + sp(n), 0), ad = {}; st.items.forEach(it => Object.entries(it.addons || {}).forEach(([k, v]) => { if (+v) ad[k] = (ad[k] || 0) + +v; }));
+    const nm = c => { const s = c.data.same ? st.cards[c.data.same - 1] : null, p = (pr.cards || []).find(x => x.card === c.card); return (p && p.who) || (s ? s.data.name : c.data.name) || c.who || ''; };
+    const col = c => { let n = 0; for (const it of st.items) { n += +it.qty || 0; if (c.card <= n) return it.colours || ''; } return ''; }, pf = c => `${st.id}-C${String(c.card).padStart(2, '0')}${nm(c) ? '-' + nm(c).replace(/[^\w]+/g, '') : ''}.pdf`, cu = st.customer || {}, dt = d => d ? new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '–', qr = st.cards.filter(c => c.qr !== 'none').length;
+    app.innerHTML = `<div class="wrap noprint"><section style="padding-bottom:0"><p><a href="#admin">← Orders</a></p>${signed ? '' : '<div class="warn"><b>Do not cut or print yet.</b> The customer has not signed off the proofs.</div>'}<p class="mt"><button class="btn" id="pr">Print job sheet</button></p></section></div>
+      <div class="quote job"><div class="qhead"><div><div class="qbrand">Job sheet</div><b>${esc(st.id)}</b> · ${esc(st.name)}</div><div style="text-align:right">Needed by <b>${dt(cu.needby)}</b><br><span class="muted">Printed ${dt(new Date())}</span></div></div>
+      <div class="${signed ? 'jok' : 'jno'}">${signed ? `Approved for printing by ${esc(pr.signedBy)} on ${esc(pr.signedAt)}` : 'NOT APPROVED: DO NOT CUT OR PRINT'}</div>
+      <h3>1 · Materials</h3><table class="jt"><tr><th>Item</th><th>Needed</th><th>Spare</th><th>Total</th><th>Ready</th></tr>
+        ${Object.entries(by).map(([f, n]) => `<tr><td>A4 glass, 297 × 210 mm, polished edges · <b>${esc(FN(f))}</b></td><td>${n}</td><td>${sp(n)}</td><td><b>${n + sp(n)}</b></td><td>☐</td></tr>`).join('')}
+        <tr><td>Stand</td><td>${qty}</td><td>0</td><td><b>${qty}</b></td><td>☐</td></tr>
+        ${Object.entries(ad).map(([k, n]) => `<tr><td>${esc((C.addons.find(a => a.id === k) || { name: k }).name)}</td><td>${n}</td><td>0</td><td><b>${n}</b></td><td>☐</td></tr>`).join('')}
+        <tr><td>Protective packing</td><td>${qty}</td><td>0</td><td><b>${qty}</b></td><td>☐</td></tr></table>
+      <p class="jn">Total glass to cut: <b>${qty + spare} pieces</b> (${qty} cards + ${spare} spare). Not toughened. Thickness: ________ mm. Glass cut on: ________</p>
+      <h3>2 · Cards</h3><table class="jt jc"><tr><th>#</th><th>Name</th><th>Print file</th><th>Glass</th><th>QR</th><th>Cut</th><th>Print</th><th>QR test</th><th>Stand</th><th>Pack</th></tr>
+        ${st.cards.map(c => `<tr><td>${c.card}</td><td><b>${esc(nm(c) || '–')}</b></td><td class="jf">${esc(pf(c))}</td><td>${esc(FN((C.finishes.find(x => x.id === c.finish) || C.finishes[0]).id))}${c.finish === 'backpaint' && col(c) ? `<br><small>${esc(col(c))}</small>` : ''}</td><td>${c.qr === 'none' ? '–' : c.qr === 'voice' ? 'Voice' : 'Mission'}</td><td>☐</td><td>☐</td><td>${c.qr === 'none' ? '–' : '☐'}</td><td>☐</td><td>☐</td></tr>`).join('')}</table>
+      <h3>3 · Check before packing</h3><ul class="jl"><li>☐ Every name and photo matches the approved proof</li><li>☐ No scratches, chips or sharp edges</li>${qr ? `<li>☐ All ${qr} QR codes scanned on a phone, and each opens the right video</li>` : ''}<li>☐ Glass cleaned, stand fits firmly</li><li>☐ Each card wrapped separately, corners protected, box marked FRAGILE · GLASS</li><li>☐ Photo taken of the packed box</li></ul>
+      <h3>4 · Dispatch</h3><table class="jt"><tr><td><b>${esc(st.name)}</b> · ${esc(st.phone)}<br>${esc(cu.address || '')}</td><td>Balance <b>${rs(pr.balance)}</b><br>☐ Received</td><td>Sent by ____________<br>Tracking ____________</td></tr></table></div>`;
+    $('#pr').onclick = () => { if (signed || confirm('The customer has not signed off yet. Print it only as a draft?')) window.print(); };
+  }
+
   function play(id) {
     if (!SV.has(id)) id = '001'; const d = D.find(x => x.id === id);
     app.innerHTML = `<div class="wrap"><section style="max-width:460px;margin:0 auto;text-align:center">
@@ -934,7 +1124,7 @@
   // ---------- router ----------
   function route() {
     { const cur = (location.hash || '#home').slice(1), key = cur.startsWith('design') || cur.startsWith('theme') ? 'designs' : (cur === 'missions' || cur.startsWith('m-') || cur.startsWith('play-')) ? 'videos' : cur; document.querySelectorAll('.top nav .links a').forEach(x => x.classList.toggle('on', x.getAttribute('href') === '#' + key)); }
-    app.onclick = null;
+    app.onclick = app.oninput = app.onchange = null;
     const h = decodeURIComponent(location.hash.slice(1)) || 'home';
     window.scrollTo(0, 0);
     const m = (p) => h.startsWith(p) ? h.slice(p.length) : null;
@@ -957,6 +1147,9 @@
     else if (m('m-') != null) mission(m('m-'));
     else if (h === 'about') about();
     else if (h === 'admin') admin();
+    else if (m('content-') != null) content(m('content-'));
+    else if (m('acontent-') != null) acontent(m('acontent-'));
+    else if (m('job-') != null) jobsheet(m('job-'));
     else if (m('proof-') != null) proof(m('proof-'));
     else if (m('aproof-') != null) aproof(m('aproof-'));
     else notFound();
