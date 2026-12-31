@@ -1162,7 +1162,7 @@
       <h2>It started with a groom and a boring hamper.</h2>
       <div class="story">
         <p>With his wedding coming up, a groom in Bangalore had to ask his boys to stand by him. Everyone sends the same thing: a hamper, a box, a card nobody keeps. He wanted to do it differently, with something that had a personal touch for each of them.</p>
-        <p>So he made every one of his 17 groomsmen a glass card of their own. Their name, their stories, the inside jokes only that group would get, and a QR that opened a video made just for them.</p>
+        <p>So he made every one of his groomsmen a glass card of their own. Their name, their stories, the inside jokes only that group would get, and a QR that opened a video made just for them.</p>
         <p>The boys loved them. Then they wanted to see each other's. Then other people started asking where they could get one.</p>
         <p>That gift became ${esc(C.brand)}. We come from a Bangalore glass family that has been in the trade since 1987, so the glass is cut, polished and printed in-house. Every card is made to order, with your people's own stories.</p>
       </div>
