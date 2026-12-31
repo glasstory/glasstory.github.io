@@ -189,7 +189,7 @@
         </div>
         <div class="hact">
           <div class="btnrow"><a class="btn" href="#designs">See all 200+ designs</a><a class="btn ghost" href="#how">How it works</a></div>
-          <p class="muted mt">${tierText()}${grpText()}</p>
+          <p class="muted mt">${tierText()}${grpText()} · ${C.bulkFrom}+ cards: special bulk price</p>
         </div>
       </div>
     </div>
@@ -298,7 +298,7 @@
       <p class="muted" style="max-width:680px">Each guest's own name on glass, with your event details, on a stand. Made for the people you most want there: family elders, close friends, chief guests, VIP clients.</p>
       <h3 class="mt">Invitation designs</h3>${ILL()}<div class="grid mt">${D.filter(d => d.theme === INV).map(dcard).join('')}</div>
       <div class="stepbox" style="margin-top:28px"><h3>Any event, any design</h3><p>Weddings, engagements, sangeet, birthdays, anniversaries, housewarmings, baby showers, naming ceremonies, festivals, reunions, launches, openings and award nights. You are not limited to these samples: pick any of our 200+ designs and choose "An invitation" when you order. We rewrite it as an invite for your event.</p></div>
-      <div class="stepbox"><h3>What you send us</h3><p>The event, hosts, date, time, venue and RSVP details once, and the guest names. You approve every card before we print. An optional QR can open a personal video invite in your own voice.</p><p class="mt"><b>${tierText()}</b>${grpText()}. Keep about five weeks between ordering and handing them out.</p></div>
+      <div class="stepbox"><h3>What you send us</h3><p>The event, hosts, date, time, venue and RSVP details once, and the guest names. You approve every card before we print. An optional QR can open a personal video invite in your own voice.</p><p class="mt"><b>${tierText()}</b>${grpText()}. Keep about five weeks between ordering and handing them out.</p>${bulkLine()}</div>
       <p class="mt btnrow"><a class="btn" href="#designs">Browse all designs</a><a class="btn ghost" href="https://wa.me/${C.whatsapp}?text=${encodeURIComponent('Hi, I want glass invitations for an event.')}" target="_blank" rel="noopener">Ask on WhatsApp</a></p></section></div>`;
   }
   function gifts() {
@@ -310,6 +310,10 @@
       <p class="muted mt">These are only starting points. Every one of our 200+ designs works for any person and any occasion.</p>
       <p class="mt btnrow"><a class="btn" href="#designs">See all designs</a><a class="btn ghost" href="#invites">Need invites instead?</a></p></section></div>`;
   }
+
+  const bulkWa = n => `https://wa.me/${C.whatsapp}?text=${encodeURIComponent(`Hi, I need ${n ? n + ' cards' : 'a bulk order of glass cards'}. Please share your special bulk price.`)}`;
+  const bulkNote = n => n >= C.bulkFrom ? `<div class="okbox" style="margin:12px 0"><b>${n} cards? You get a special bulk discount.</b> Message us for your price before you order. <a href="${bulkWa(n)}" target="_blank" rel="noopener">Ask for the bulk price</a></div>` : '';
+  const bulkLine = () => `<p class="mt"><b>Bulk orders of ${C.bulkFrom} cards or more get a special discount.</b> <a href="${bulkWa()}" target="_blank" rel="noopener">Ask for the bulk price</a></p>`;
 
   const slugify = t => t.toLowerCase().replace(/&/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   function designs(tslug) {
@@ -442,7 +446,7 @@
         ${p.mix ? `<div class="row"><span>${d.ref ? 'Custom design from your reference' : 'Custom mix of ' + [id, ...it.mix].join(' + ')}</span><span>${rs(p.mix)}</span></div>` : ''}
         <div class="row big"><span>Total</span><span>${rs(p.total)}</span></div>
         <div class="row muted"><span>${C.advancePct}% advance to start</span><span>${rs(p.total * C.advancePct / 100)}</span></div>
-        <div class="row muted"><span>${esc(C.gstNote)}</span><span></span></div>`;
+        <div class="row muted"><span>${esc(C.gstNote)}</span><span></span></div>${bulkNote(cartQty(editIndex != null ? +editIndex : -1) + it.qty)}`;
     };
     f.addEventListener('click', e => {
       const b = e.target.closest('[data-d]'); if (!b) return;
@@ -477,7 +481,7 @@
         <div class="row big" style="border:0;margin:0;padding:0"><span>Total</span><span>${rs(t)}</span></div>
         <div class="row muted"><span>${C.advancePct}% advance</span><span>${rs(t * C.advancePct / 100)}</span></div>
         <div class="row muted"><span>${esc(C.gstNote)}</span><span></span></div>
-        ${cartQty() < C.minCards ? `<div class="warn mt">${cartQty()} card${cartQty() === 1 ? '' : 's'} so far. The minimum order is ${C.minCards} cards in total. Add more people or designs to check out.</div><a class="btn ghost block mt" href="#designs">Add another design</a>` : `<a class="btn block mt" href="#checkout">Checkout</a><a class="btn ghost block mt" href="#designs">Add another design</a>`}
+        ${bulkNote(cartQty())}${cartQty() < C.minCards ? `<div class="warn mt">${cartQty()} card${cartQty() === 1 ? '' : 's'} so far. The minimum order is ${C.minCards} cards in total. Add more people or designs to check out.</div><a class="btn ghost block mt" href="#designs">Add another design</a>` : `<a class="btn block mt" href="#checkout">Checkout</a><a class="btn ghost block mt" href="#designs">Add another design</a>`}
         <p class="muted mt" style="font-size:13px">${esc(C.freeDeliveryNote)}</p>
       </div></div></div></section></div>`;
     app.onclick = e => {
@@ -511,7 +515,7 @@
       ${grpRow(cart)}
       <div class="row big"><span>Total</span><span>${rs(t)}</span></div>
       <div class="row muted"><span>Advance now (${C.advancePct}%)</span><span>${rs(t * C.advancePct / 100)}</span></div>
-    </div><p class="muted mt" style="font-size:13px">Lead time for this order: about ${lead} days from the day all photos and stories reach us.</p></div></div></section></div>`;
+    </div>${bulkNote(cartQty())}<p class="muted mt" style="font-size:13px">Lead time for this order: about ${lead} days from the day all photos and stories reach us.</p></div></div></section></div>`;
     const co = $('#co');
     co.needby.onchange = () => {
       const days = Math.round((new Date(co.needby.value) - new Date()) / 864e5);
@@ -595,7 +599,7 @@
       <div class="kick">For teams &amp; companies</div><h2>Recognition your team will actually keep</h2>
       <p class="muted">Farewells, work anniversaries, team awards, offsites and client thank-yous. Invites for launches, openings and award nights too. Company logo and colours included, GST invoice on request, delivery across India.</p>
       <div class="stepbox"><h3>Designs that suit work</h3><p>Breaking News (006), Superhero League (013), Achievement Unlocked (025), Award Night (031), Share Certificate (042), Trophy Cabinet (095), Letterpress (096), and Grand Opening (210) for invites.</p></div>
-      <div class="stepbox"><h3>Set pricing</h3><p>${tierText()}${grpText()}. The price is set by the total cards in your order, across all designs, and applied automatically in the cart.</p></div>
+      <div class="stepbox"><h3>Set pricing</h3><p>${tierText()}${grpText()}. The price is set by the total cards in your order, across all designs, and applied automatically in the cart.</p>${bulkLine()}</div>
       <p class="mt"><a class="btn" href="#designs">Browse designs</a> &nbsp; <a class="btn ghost" href="https://wa.me/${C.whatsapp}?text=${encodeURIComponent('Hi, I want a quote for team keepsakes.')}" target="_blank" rel="noopener">Ask for a quote</a></p>
     </section></div>`;
   }
@@ -612,7 +616,8 @@
       ['Is my content private?', 'Videos sit behind an access code. We never post your content without written permission, and we delete raw files 60 days after delivery.'],
       ['Can you make a design from my screenshot?', 'Yes. Choose "Your own reference" on the designs page, place the order, and send the screenshot on WhatsApp. ' + C.refNote],
       ['Is the card toughened?', 'No. Cards and invites are A4 at most, and glass that small cannot be toughened. Edges are polished smooth. For bigger or toughened pieces, see our Printed Glass range.'],
-      ['Can I get a bigger or smaller card?', 'Smaller, yes: write the size you want in the notes when you order. Bigger, no: A4 (300 × 210 mm) is our maximum for cards and invites, so the stand stays sturdy. For anything larger, ask for a Printed Glass quote.'],
+      ['Can I get a bigger or smaller card?', 'Smaller, yes, at the same price: write the size you want in the notes when you order. Bigger, no: A4 (300 × 210 mm) is our maximum for cards and invites, so the stand stays sturdy. For anything larger, ask for a Printed Glass quote.'],
+      ['Is there a discount for bulk orders?', `Yes. Orders of ${C.bulkFrom} cards or more get a special price. WhatsApp us the number of cards and the date before you place the order.`],
       ['Can I mix two designs?', `Yes. Open a design, add up to two more design numbers, and choose which part (layout, colours, fonts and so on) comes from which. A custom mix costs ${rs(C.mixFee)} per custom design, however many cards use it.`],
       ['What if a card breaks in transit?', 'We pack every card carefully in protective packaging, and packing it properly is our responsibility. Glass is fragile and courier handling is outside our control, so cards broken in transit cannot be replaced or refunded.'],
       ['Can I cancel?', 'The advance is refundable until proofs are sent. After that it is not.'],
