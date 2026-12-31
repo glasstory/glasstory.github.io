@@ -31,9 +31,9 @@ window.CONFIG = {
   qrVoiceNote: "QR Voice and QR Mission are made only with a voice recording you send us. We don't record or create the voice, so without your recording we can't make the video.",
   // Cards and invites are A4 maximum (not toughened). Bigger or toughened = Printed Glass page.
   sizes: [
-    { id: "a4", name: "A4 (297 × 210 mm), polished edges", price: 0 }
+    { id: "a4", name: "A4 (300 × 210 mm), up to 5 mm thick, polished edges", price: 0 }
   ],
-  bigSizeNote: "A4 is our maximum card size. Need something bigger or toughened? See Printed Glass.",
+  bigSizeNote: "A4 is our maximum card size. Want it smaller? Write the size in the notes below. Need something bigger or toughened? See Printed Glass.",
   // Flat charge per cart line when the customer mixes parts of 2 or 3 designs
   mixFee: 2500,
   // Original design made from the customer's own reference screenshot
