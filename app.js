@@ -440,7 +440,7 @@
       f.querySelectorAll('.opt').forEach(o => o.classList.toggle('on', o.querySelector('input').checked));
       const p = linePrice(it, cartQty(editIndex != null ? +editIndex : -1) + it.qty);
       $('#tot').innerHTML = `
-        <div class="row"><span>${it.qty} cards × ${rs(p.perCard)}</span><span>${rs(p.cards)}</span></div>
+        <div class="row"><span>${it.qty} card${it.qty === 1 ? '' : 's'} × ${rs(p.perCard)}</span><span>${rs(p.cards)}</span></div>
         ${p.disc ? `<div class="row"><span>Group discount ${p.discPct}% (8+ cards)</span><span>− ${rs(p.disc)}</span></div>` : ''}
         ${p.addons ? `<div class="row"><span>Add-ons</span><span>${rs(p.addons)}</span></div>` : ''}
         ${p.mix ? `<div class="row"><span>${d.ref ? 'Custom design from your reference' : 'Custom mix of ' + [id, ...it.mix].join(' + ')}</span><span>${rs(p.mix)}</span></div>` : ''}
@@ -715,7 +715,7 @@
             <div class="qthumbs">${all.map(x => `<figure><img src="${img(x)}" alt=""><figcaption>${x}</figcaption></figure>`).join('')}</div>
             <div class="qbody"><h3>${i + 1}. ${d.id} · ${esc(d.name)}${it.mix?.length ? ' (custom mix)' : ''}</h3>
               <ul>${itemSummary(it).map(sx => `<li>${esc(sx)}</li>`).join('')}</ul>
-              <table class="qt"><tr><td>${it.qty} cards × ${rs(p.perCard)}</td><td>${rs(p.cards)}</td></tr>
+              <table class="qt"><tr><td>${it.qty} card${it.qty === 1 ? '' : 's'} × ${rs(p.perCard)}</td><td>${rs(p.cards)}</td></tr>
                 ${p.disc ? `<tr><td>Group discount ${p.discPct}% (8+ cards)</td><td>− ${rs(p.disc)}</td></tr>` : ''}
                 ${p.addons ? `<tr><td>Add-ons</td><td>${rs(p.addons)}</td></tr>` : ''}
                 ${p.mix ? `<tr><td>${it.design === 'REF' ? 'Custom design from your reference' : 'Custom mix'}</td><td>${rs(p.mix)}</td></tr>` : ''}
@@ -837,7 +837,7 @@
             ${c.history.length > 1 ? `<details class="mt"><summary class="muted">Earlier versions (${c.history.length - 1})</summary>${c.history.slice(0, -1).map(h => `<p class="muted" style="font-size:13px">Version ${h.version}: ${esc(h.status)}${h.note ? ' – “' + esc(h.note) + '”' : ''}</p>`).join('')}</details>` : ''}
           </div>`; }).join('')}</div>
         ${!st.signed && ready ? `<div class="stepbox mt" id="sign"><h3>Final approval for printing</h3>
-          <label class="check"><input type="checkbox" id="sgok"> I have checked all ${st.cards.length} cards, including names, spellings, dates and photos, and approve them for printing exactly as shown.</label>
+          <label class="check"><input type="checkbox" id="sgok"> I have checked ${st.cards.length === 1 ? 'my card' : `all ${st.cards.length} cards`}, including names, spellings, dates and photos, and approve ${st.cards.length === 1 ? 'it' : 'them'} for printing exactly as shown.</label>
           <div class="field mt"><label>Your full name</label><input type="text" id="sgname" value="${esc(st.name)}"></div>
           <button class="btn block" id="sgo">Approve all for printing</button></div>` : ''}
         ${!st.signed && !ready && st.cards.length >= st.ordered ? `<p class="muted mt">Approve every card to unlock the final approval.</p>` : ''}
@@ -1089,7 +1089,7 @@
         <tr><td>Stand</td><td>${qty}</td><td>0</td><td><b>${qty}</b></td><td>☐</td></tr>
         ${Object.entries(ad).map(([k, n]) => `<tr><td>${esc((C.addons.find(a => a.id === k) || { name: k }).name)}</td><td>${n}</td><td>0</td><td><b>${n}</b></td><td>☐</td></tr>`).join('')}
         <tr><td>Protective packing</td><td>${qty}</td><td>0</td><td><b>${qty}</b></td><td>☐</td></tr></table>
-      <p class="jn">Total glass to cut: <b>${qty + spare} pieces</b> (${qty} cards + ${spare} spare). Not toughened. Maximum size 300 × 210 mm, maximum thickness 5 mm. Glass cut on: ________</p>
+      <p class="jn">Total glass to cut: <b>${qty + spare} pieces</b> (${qty} card${qty === 1 ? '' : 's'} + ${spare} spare). Not toughened. Maximum size 300 × 210 mm, maximum thickness 5 mm. Glass cut on: ________</p>
       ${jnotes.length ? `<p class="jn"><b>Customer notes (check for a smaller size):</b><br>${jnotes.map(esc).join('<br>')}</p>` : ''}
       <h3>2 · Cards</h3><table class="jt jc"><tr><th>#</th><th>Name</th><th>Print file</th><th>Glass</th><th>QR</th><th>Cut</th><th>Print</th><th>QR test</th><th>Stand</th><th>Pack</th></tr>
         ${st.cards.map(c => `<tr><td>${c.card}</td><td><b>${esc(nm(c) || '–')}</b>${isInv(c) ? '<br><small>Invite</small>' : ''}</td><td class="jf">${esc(pf(c))}</td><td>${esc(FN((C.finishes.find(x => x.id === c.finish) || C.finishes[0]).id))}${c.finish === 'backpaint' && col(c) ? `<br><small>${esc(col(c))}</small>` : ''}</td><td>${c.qr === 'none' ? '–' : c.qr === 'voice' ? 'Voice' : 'Mission'}</td><td>☐</td><td>☐</td><td>${c.qr === 'none' ? '–' : '☐'}</td><td>☐</td><td>☐</td></tr>`).join('')}</table>
