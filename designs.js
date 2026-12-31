@@ -1198,5 +1198,65 @@ window.DESIGNS=[
 "name": "Title Deed",
 "theme": "Games & Fantasy",
 "video": "Dice roll, token hops round the board, \"Pass Go\""
+},
+{
+"id": "201",
+"name": "Save the Date",
+"theme": "Invitations",
+"video": "Calendar pages flip to the date, names write in"
+},
+{
+"id": "202",
+"name": "Royal Shaadi",
+"theme": "Invitations",
+"video": "Palace doors open, marigolds fall, shehnai sting"
+},
+{
+"id": "203",
+"name": "Ring Ceremony",
+"theme": "Invitations",
+"video": "Two rings slide together, sparkle, date reveal"
+},
+{
+"id": "204",
+"name": "Sangeet Night",
+"theme": "Invitations",
+"video": "Dhol hit, string lights switch on, name in lights"
+},
+{
+"id": "205",
+"name": "Griha Pravesh",
+"theme": "Invitations",
+"video": "Toran swings, door opens, diya lights up"
+},
+{
+"id": "206",
+"name": "Baby on the Way",
+"theme": "Invitations",
+"video": "Clouds drift, stork lands, tiny footprints walk in"
+},
+{
+"id": "207",
+"name": "Naming Ceremony",
+"theme": "Invitations",
+"video": "Cradle rocks, letters fall into place, name revealed"
+},
+{
+"id": "208",
+"name": "The Big Five-O",
+"theme": "Invitations",
+"video": "Numbers spin to 50, confetti cannon, guest name flashes"
+},
+{
+"id": "209",
+"name": "Golden Anniversary",
+"theme": "Invitations",
+"video": "Gold leaf spreads, old photos fade in, 50 years count up"
+},
+{
+"id": "210",
+"name": "Grand Opening",
+"theme": "Invitations",
+"video": "Ribbon cut, shutters roll up, lights on"
 }
 ];

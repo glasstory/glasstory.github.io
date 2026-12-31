@@ -28,7 +28,7 @@ function doPost(e){
   it.forEach(function(x){ cards+=Number(x.qty||0); des.push(x.design+((x.mix||[]).length?' (mix '+x.mix.join('+')+')':'')+' x'+x.qty); qr[x.qr||'none']=(qr[x.qr||'none']||0)+Number(x.qty||0); });
   var qrs=Object.keys(qr).map(function(k){return k+' x'+qr[k];}).join(', ');
   sh.appendRow([new Date(),o.id,type,'New',safe_(c.name),"'"+(c.phone||''),safe_(c.occasion),c.event||'',c.needby||'',cards||'',des.join(' | '),qrs,o.total||'',o.advance||'',o.check||'',safe_(o.text),JSON.stringify(o)]);
-  if(it.length){ var ish=items_(); it.forEach(function(x,k){ ish.appendRow([o.id,k+1,"'"+x.design,x.qty,x.qr||'none',x.finish||'',x.design==='REF'?'Own reference screenshot':((x.mix||[]).length?'Mix with '+x.mix.join(', ')+(x.parts?' '+JSON.stringify(x.parts):''):''),[x.style,x.lang,x.colours?'Colours: '+x.colours:'',x.changes?'Do differently: '+x.changes:'',x.notes].filter(String).join(' | ').replace(/^([=+@-])/,"'$1"),'']); }); }
+  if(it.length){ var ish=items_(); it.forEach(function(x,k){ ish.appendRow([o.id,k+1,"'"+x.design,x.qty,x.qr||'none',x.finish||'',x.design==='REF'?'Own reference screenshot':((x.mix||[]).length?'Mix with '+x.mix.join(', ')+(x.parts?' '+JSON.stringify(x.parts):''):''),[x.use==='invite'?'INVITATION':'Gift',x.style,x.lang,x.colours?'Colours: '+x.colours:'',x.changes?'Do differently: '+x.changes:'',x.notes].filter(String).join(' | ').replace(/^([=+@-])/,"'$1"),'']); }); }
   try{
     var subject=type==='printed-glass'?'New printed glass quote request - '+(c.name||''):'New order '+o.id+' - '+(c.name||'')+' - Rs '+Math.round(o.total||0)+' - code '+(o.check||'');
     MailApp.sendEmail(OWNER_EMAIL,subject,(o.text||JSON.stringify(o.request||o,null,2))+'\n\nThis copy came straight from the website. If the WhatsApp message shows a different total or check code, it was edited.');
@@ -133,7 +133,7 @@ function ctoken_(id,t){ t=String(t||''); if(t.length<6) return false; var o=orde
 function cstate_(id,admin){
   var o=order_(id); if(!o) return null; var slots=[], cu=o.details.customer||{};
   (o.details.items||[]).forEach(function(x){ var w=String(x.who||'').split(/[,;\n]+/).map(function(y){return y.trim();}).filter(String);
-    for(var k=0;k<Number(x.qty||0);k++) slots.push({card:slots.length+1,design:x.design,qr:x.qr||'none',finish:x.finish||'',who:w[k]||'',data:{},files:[]}); });
+    for(var k=0;k<Number(x.qty||0);k++) slots.push({card:slots.length+1,design:x.design,qr:x.qr||'none',use:x.use||'gift',finish:x.finish||'',who:w[k]||'',data:{},files:[]}); });
   var all={card:0,data:{},files:[]}, at=function(n){ return Number(n)===0?all:slots[Number(n)-1]; };
   vals_(content_()).forEach(function(r){ if(r[0]!==id) return; var c=at(r[1]); if(!c) return; CF.forEach(function(f,i){ if(r[i+2]!=='') c.data[f]=String(r[i+2]); }); });
   vals_(files_()).forEach(function(r){ if(r[0]!==id) return; var c=at(r[1]); if(!c) return; var f={kind:r[2],name:String(r[3]),id:r[4],kb:r[5]}; if(admin) f.link='https://drive.google.com/file/d/'+r[4]+'/view'; c.files.push(f); });

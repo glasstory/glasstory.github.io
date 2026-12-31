@@ -5,7 +5,8 @@
   const rs = n => '₹' + Math.round(n).toLocaleString('en-IN');
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const img = id => `img/${id}.jpg`;
-  const THEMES = [...new Set(D.map(d => d.theme))];
+  const INV = 'Invitations', isInv = it => it && it.use === 'invite';
+  const THEMES = [INV, ...new Set(D.map(d => d.theme).filter(t => t !== INV))];
   const STYLES = ['Roast & Stories', 'Heartfelt', 'Memory Lane', 'Superlatives', 'Family & Elders', 'My own labels'];
   const PARTS = ['Layout', 'Colours', 'Fonts', 'Photo frame', 'Background', 'Borders & details'];
   const STATUSES = ['New', 'Advance paid', 'Content in', 'Proofs sent', 'Approved', 'Cutting', 'Printing', 'Packed', 'Dispatched', 'Delivered', 'Cancelled'];
@@ -173,14 +174,14 @@
   // ---------- views ----------
   function home() {
     const feat = ['006', '013', '026', '031', '042', '066', '088', '095'];
-    const picks = ['006', '026', '066', '013', '110', '031', '159', '088', '135', '042', '180', '095'].map(id => D.find(d => d.id === id)).filter(Boolean);
+    const picks = ['006', '202', '026', '205', '066', '208', '013', '110', '031', '159', '088', '135', '042', '180', '095'].map(id => D.find(d => d.id === id)).filter(Boolean);
     app.innerHTML = `
     <div class="wrap">
       <div class="hero">
         <div class="htxt">
           <div class="kick">Personalised glass keepsakes · ${esc(C.city)}</div>
-          <h1>Your squad's stories,<br>printed on glass.</h1>
-          <p class="lead">${esc(C.tagline)} A card for every groomsman, bridesmaid, cousin or teammate, with their own stories, photo and an optional QR video. Made to order.</p>
+          <h1>Gifts and invites,<br>printed on glass.</h1>
+          <p class="lead">${esc(C.tagline)} Personalised glass cards for any occasion. Give one as a gift, with their own stories and photo, or send one as an invite no one will throw away. Made to order, with an optional QR video.</p>
         </div>
         <div class="swwrap">
           <div class="swipe" id="sw">${[0, 1, 2].map(() => picks.map(d => `<a class="swc" href="#design-${d.id}"><img src="${img(d.id)}" alt="${esc(d.name)}" draggable="false"><span>${d.id} · ${esc(d.name)}</span></a>`).join('')).join('')}</div>
@@ -222,7 +223,7 @@
       <div class="steps">
         <div class="step"><b>1</b>Pick a design and personalise your order: number of cards, QR video, finish.</div>
         <div class="step"><b>2</b>Place the order and pay a ${C.advancePct}% advance by UPI.</div>
-        <div class="step"><b>3</b>Send each person's stories and photo through our form.</div>
+        <div class="step"><b>3</b>Add the stories and photos, or your event details, on your private page.</div>
         <div class="step"><b>4</b>Approve the proofs. We print, pack and deliver.</div>
       </div></div></div>
     </div></section>
@@ -230,21 +231,29 @@
       <h2>Why ${esc(C.brand)}</h2>
       <div class="why">
         <div><b>Glassmakers, not a print shop</b>From a Bangalore glass family in the trade since 1987. We cut, polish and print every piece in-house.</div>
-        <div><b>One of a kind, every card</b>Their real stories, inside jokes and photo. Not a name dropped into a template.</div>
+        <div><b>One of a kind, every card</b>Their real stories, inside jokes and photo. For invites, each guest's own name.</div>
         <div><b>The card can talk</b>An optional QR opens a personal video, made in the same design as the card.</div>
         <div><b>200+ designs, or your own idea</b>Mix parts of our designs, or send a screenshot you like and we create an original design inspired by it.</div>
-        <div><b>Easy for planners</b>One coordinator per order. We collect every person's stories and photo through a simple form.</div>
+        <div><b>Easy for planners</b>One coordinator per order. Every person's stories, photo or event details go on one private page.</div>
         <div><b>Started as a real gift</b>A groom wanted to invite his boys with something more personal than a hamper. <a href="#about">Read our story</a></div>
       </div>
     </div></section>
     <section><div class="wrap">
-      <h2>Made for</h2>
+      <div class="kick">As a gift</div><h2>For anyone, on any occasion</h2>
       <div class="occ">
-        <a href="#theme-tv-film">Groomsmen<span>Roasts, call signs, mission files</span></a>
-        <a href="#theme-elegant-heartfelt">Bridesmaids<span>Heartfelt, glam, memory lane</span></a>
-        <a href="#theme-indian-culture">Family &amp; elders<span>Pichwai, mandala, letterpress</span></a>
-        <a href="#corporate">Teams<span>Farewells, awards, anniversaries</span></a>
+        <a href="#gifts">Birthdays &amp; anniversaries<span>Their stories, their photo, one big laugh</span></a>
+        <a href="#gifts">Wedding party<span>Groomsmen, bridesmaids, cousins</span></a>
+        <a href="#gifts">Parents &amp; elders<span>Respectful, heartfelt, traditional</span></a>
+        <a href="#corporate">Teams &amp; clients<span>Farewells, awards, thank-yous</span></a>
       </div>
+      <div class="kick" style="margin-top:40px">As an invite</div><h2>For any event you are hosting</h2>
+      <div class="occ">
+        <a href="#invites">Weddings<span>Save the date, sangeet, ring ceremony</span></a>
+        <a href="#invites">Birthdays &amp; anniversaries<span>Milestones and surprise parties</span></a>
+        <a href="#invites">Family functions<span>Housewarming, naming, baby shower</span></a>
+        <a href="#invites">Business events<span>Openings, launches, previews</span></a>
+      </div>
+      <p class="mt btnrow"><a class="btn" href="#invites">See invitation designs</a><a class="btn ghost" href="#gifts">Gift ideas</a></p>
     </div></section>
     <section><div class="wrap">
       <h2>Popular designs</h2>
@@ -281,18 +290,39 @@
   const SV = new Set(["001", "004", "008", "013", "056", "032", "071", "075", "079", "014", "017", "021", "092", "026", "065", "070", "090", "036", "049", "054", "059", "043", "050", "063", "020", "025", "082", "027", "035", "012"]);
   const dcard = d => `<a class="dcard" href="#design-${d.id}">${SV.has(d.id) ? '<span class="vbadge">▶ Video</span>' : ''}<img loading="lazy" src="${img(d.id)}" alt="${esc(d.name)}">${d.ref ? '' : '<span class="illtag sm">Sample</span>'}<div><b>${d.ref ? '' : d.id + ' · '}${esc(d.name)}</b><small>${esc(d.theme)}</small></div></a>`;
 
+  const TAGS = { '201': 'wedding shaadi', '202': 'wedding marriage invite', '203': 'engagement sagai', '204': 'wedding mehendi party', '205': 'housewarming new home', '206': 'baby shower godh bharai', '207': 'baby naamkaran', '208': 'birthday milestone surprise party', '209': 'anniversary parents 50', '210': 'business launch opening store' };
+  const byId = l => l.map(x => D.find(d => d.id === x)).filter(Boolean).map(dcard).join('');
+  function invites() {
+    app.innerHTML = `<div class="wrap"><section>
+      <div class="kick">Glass invitations</div><h2>An invite they keep on the shelf</h2>
+      <p class="muted" style="max-width:680px">Each guest's own name on glass, with your event details, on a stand. Made for the people you most want there: family elders, close friends, chief guests, VIP clients.</p>
+      <h3 class="mt">Invitation designs</h3>${ILL()}<div class="grid mt">${D.filter(d => d.theme === INV).map(dcard).join('')}</div>
+      <div class="stepbox" style="margin-top:28px"><h3>Any event, any design</h3><p>Weddings, engagements, sangeet, birthdays, anniversaries, housewarmings, baby showers, naming ceremonies, festivals, reunions, launches, openings and award nights. You are not limited to these samples: pick any of our 200+ designs and choose "An invitation" when you order. We rewrite it as an invite for your event.</p></div>
+      <div class="stepbox"><h3>What you send us</h3><p>The event, hosts, date, time, venue and RSVP details once, and the guest names. You approve every card before we print. An optional QR can open a personal video invite in your own voice.</p><p class="mt"><b>${tierText()}</b>${grpText()}. Keep about five weeks between ordering and handing them out.</p></div>
+      <p class="mt btnrow"><a class="btn" href="#designs">Browse all designs</a><a class="btn ghost" href="https://wa.me/${C.whatsapp}?text=${encodeURIComponent('Hi, I want glass invitations for an event.')}" target="_blank" rel="noopener">Ask on WhatsApp</a></p></section></div>`;
+  }
+  function gifts() {
+    const G = [['Birthdays', '181 100 013 188'], ['Anniversaries & couples', '099 026 173 169'], ['Parents, grandparents & elders', '051 174 164 048'], ['Festivals', '060 058 059 165'], ['Groomsmen, bridesmaids & friends', '102 006 178 036'], ['Farewells, awards & thank-yous', '139 031 095 042']];
+    app.innerHTML = `<div class="wrap"><section>
+      <div class="kick">Glass gifts</div><h2>A gift made only for them</h2>
+      <p class="muted" style="max-width:680px">Their name, their photo and your real stories on glass, on a stand. For a birthday, an anniversary, a festival, a farewell, a thank-you, or no reason at all. Start with one card.</p>
+      ${ILL()}${G.map(([t, l]) => `<h3 style="margin-top:30px">${esc(t)}</h3><div class="grid mt">${byId(l.split(' '))}</div>`).join('')}
+      <p class="muted mt">These are only starting points. Every one of our 200+ designs works for any person and any occasion.</p>
+      <p class="mt btnrow"><a class="btn" href="#designs">See all designs</a><a class="btn ghost" href="#invites">Need invites instead?</a></p></section></div>`;
+  }
+
   const slugify = t => t.toLowerCase().replace(/&/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   function designs(tslug) {
     let theme = THEMES.find(t => slugify(t) === tslug) || 'All', term = '';
     app.innerHTML = `<div class="wrap"><section>
-      <h2>Over 200 designs <button type="button" class="btn ghost" id="sup2" style="font-size:14px;padding:8px 14px;vertical-align:middle;margin-left:8px">🎲 Surprise me</button></h2><p class="muted">Every design works for anyone, in any content style, and can be recoloured to your wedding palette. Like parts of two or three designs? Open one and mix in the others. Have something else in mind? Start with "Your own reference".</p>
+      <h2>Over 200 designs <button type="button" class="btn ghost" id="sup2" style="font-size:14px;padding:8px 14px;vertical-align:middle;margin-left:8px">🎲 Surprise me</button></h2><p class="muted">Every design works as a gift or as an invite, for any occasion, and can be recoloured to match your event. Like parts of two or three designs? Open one and mix in the others. Have something else in mind? Start with "Your own reference".</p>
       ${ILL()}
       <div class="chips" id="chips"></div>
-      <input class="search" id="q" placeholder="Search: cricket, royal, newspaper, neon…">
+      <input class="search" id="q" placeholder="Search: birthday, cricket, royal, housewarming…">
       <div class="grid mt" id="g"></div></section></div>`;
     const draw = () => {
       $('#chips').innerHTML = ['All', ...THEMES].map(t => `<button class="chip ${t === theme ? 'on' : ''}" data-t="${esc(t)}">${esc(t)}</button>`).join('');
-      const list = D.filter(d => (theme === 'All' || d.theme === theme) && (d.name + ' ' + d.theme + ' ' + d.video).toLowerCase().includes(term));
+      const list = D.filter(d => (theme === 'All' || d.theme === theme) && (d.name + ' ' + d.theme + ' ' + d.video + ' ' + (TAGS[d.id] || '')).toLowerCase().includes(term));
       $('#g').innerHTML = list.map(dcard).join('') || '<p class="muted">No designs match.</p>';
     };
     $('#chips').onclick = e => { const t = e.target.dataset.t; if (t) { theme = t; draw(); } };
@@ -309,7 +339,8 @@
     const [id, urlPal] = String(rid).split('.p');
     const d = D.find(x => x.id === id); if (!d) return notFound();
     const it = editIndex != null ? JSON.parse(JSON.stringify(cart[editIndex])) :
-      { design: id, qty: 1, size: C.sizes[0].id, qr: 'none', finish: 'clear', mix: [], parts: {}, changes: '', style: STYLES[0], lang: 'English', colours: '', addons: {}, notes: '', palette: PAL[+urlPal - 1] ? +urlPal : '' };
+      { design: id, qty: 1, size: C.sizes[0].id, qr: 'none', finish: 'clear', mix: [], parts: {}, changes: '', style: STYLES[0], lang: 'English', colours: '', addons: {}, notes: '', palette: PAL[+urlPal - 1] ? +urlPal : '', use: d.theme === INV ? 'invite' : 'gift' };
+    it.use = it.use || 'gift';
     it.mix = it.mix || []; it.parts = it.parts || {}; it.size = it.size || C.sizes[0].id; it.changes = it.changes || '';
     app.innerHTML = `<div class="wrap"><div class="cust">
       <div class="preview"><div class="illwrap"><img src="${img(id)}" alt="${esc(d.name)}"><div class="live" id="live"></div><span class="illtag">Sample illustration</span></div>
@@ -318,6 +349,10 @@
         <div class="kick">${d.ref ? 'Custom design' : `Design ${d.id} · ${esc(d.theme)}`}</div>
         <h2>${esc(d.name)}</h2>
         <p class="muted">Matching QR video style: ${esc(d.video.replace(/\.$/, ""))}.</p>
+        <div class="field"><span class="flabel">What is this card for?</span><div class="opts">
+          <label class="opt"><input type="radio" name="use" value="gift" ${isInv(it) ? '' : 'checked'}>A gift<span class="price">their stories and photo</span></label>
+          <label class="opt"><input type="radio" name="use" value="invite" ${isInv(it) ? 'checked' : ''}>An invitation<span class="price">your event details</span></label>
+        </div><div class="hint" id="usehint"></div></div>
         <div class="field"><label>${(window.DNAME || {})[id] ? '✨ Type their name and watch the card change' : 'Who is this design for? (names)'}</label><input type="text" name="who" value="${esc(it.who || '')}" placeholder="e.g. Rohan Mehta, or Rohan, Karan, Dev" autocomplete="off"><div class="hint">${(window.DNAME || {})[id] ? 'The preview shows the first name you type. The stories are samples; your card carries your own. For several people, separate names with commas.' : "Helps us match each person's photos and stories to the right design."}</div></div>
         <div class="field"><label>Number of cards in this design</label>${stepper('qty', it.qty, 1)}<div class="hint">Price per card depends on the total cards in your whole order: ${tierText()}${grpText()}. Different design for each person? Add each design with its own number of cards; they all count towards the total.</div></div>
         ${C.sizes.length > 1 ? `<div class="field"><span class="flabel">Card size</span><div class="opts">
@@ -339,7 +374,7 @@
         <div class="field"><span class="flabel">Finish</span><div class="opts">
           ${C.finishes.map(f => `<label class="opt ${it.finish === f.id ? 'on' : ''}"><input type="radio" name="finish" value="${f.id}" ${it.finish === f.id ? 'checked' : ''}>${esc(f.name)}<span class="price">${f.price ? '+ ' + rs(f.price) + ' / card' : 'included'}</span></label>`).join('')}
         </div></div>
-        <div class="field"><label>Content style</label><select name="style">${STYLES.map(s => `<option ${s === it.style ? 'selected' : ''}>${s}</option>`).join('')}</select>
+        <div class="field" id="stylef"><label>Content style</label><select name="style">${STYLES.map(s => `<option ${s === it.style ? 'selected' : ''}>${s}</option>`).join('')}</select>
           <div class="hint">Roast &amp; Stories is funny; Heartfelt is a thank-you; Family &amp; Elders is respectful. You write the words after ordering.</div></div>
         <div class="field"><label>Language</label><select name="lang">${['English', 'Hinglish', 'Hindi', 'Other'].map(s => `<option ${s === it.lang ? 'selected' : ''}>${s}</option>`).join('')}</select></div>
         <div class="field"><label>Colours</label><div class="hint" style="margin:0 0 8px">Tap a palette to see this design in those colours. Keep the original, or pick any of 30.</div>
@@ -349,7 +384,7 @@
           </div></div>
           <div id="swname" class="swname">${it.palette ? esc(palLabel(+it.palette)) : 'Original colours'}</div>
           <div class="hint">${d.ref ? 'We apply your chosen palette to the design we create from your reference.' : 'The preview is a guide. Your photos keep their natural colours, and you see the exact colours on your proof before we print.'}</div>
-          <input type="text" name="colours" value="${esc(it.colours)}" placeholder="Other colour notes (optional), e.g. match our wedding invite" style="margin-top:8px"></div>
+          <input type="text" name="colours" value="${esc(it.colours)}" placeholder="Other colour notes (optional), e.g. match our event colours" style="margin-top:8px"></div>
         <div class="field"><span class="flabel">Add-ons</span><div class="opts">
           ${C.addons.map(a => `<div class="addon"><div>${esc(a.name)}<div class="hint">${rs(a.price)} per ${a.unit}</div></div>${stepper('a_' + a.id, it.addons?.[a.id] || 0, 0)}</div>`).join('')}
         </div></div>
@@ -384,7 +419,7 @@
       const pool = [id, ...it.mix]; const parts = {};
       PARTS.forEach((p, k) => { const v = fd.get('part_' + p); parts[p] = lastPool === pool.join(',') ? (pool.includes(v) ? v : (pool.includes(it.parts[p]) ? it.parts[p] : id)) : pool[k % pool.length]; });
       it.parts = it.mix.length ? parts : {}; lastPool = pool.join(','); it.changes = (fd.get('changes') || '').trim();
-      it.who = (fd.get('who') || '').trim(); it.style = fd.get('style'); it.lang = fd.get('lang'); it.colours = fd.get('colours').trim(); it.notes = fd.get('notes').trim();
+      it.use = fd.get('use') === 'invite' ? 'invite' : 'gift'; it.who = (fd.get('who') || '').trim(); it.style = isInv(it) ? 'Invitation' : fd.get('style'); it.lang = fd.get('lang'); it.colours = fd.get('colours').trim(); it.notes = fd.get('notes').trim();
       it.addons = {}; C.addons.forEach(a => { const v = clamp(fd.get('a_' + a.id), 0); if (v) it.addons[a.id] = v; });
     };
     let partsKey = '';
@@ -396,7 +431,8 @@
       $('#parts').innerHTML = it.mix.length ? `<div class="parts">${PARTS.map(p => `<label><span>${p}</span><select name="part_${p}">${pool.map(x => `<option value="${x}" ${it.parts[p] === x ? 'selected' : ''}>from ${x} · ${esc(D.find(d => d.id === x).name)}</option>`).join('')}</select></label>`).join('')}</div>` : '';
     };
     const draw = () => {
-      read(); drawParts();
+      read(); drawParts(); $('#stylef').style.display = isInv(it) ? 'none' : '';
+      $('#usehint').textContent = isInv(it) ? (d.theme === INV ? 'Any event works. You add your own event details and guest names after ordering.' : 'We keep this look and rewrite the card as an invite for your event. You add the event details after ordering.') : (d.theme === INV ? 'We keep this look and rewrite the card with their stories.' : 'Works for any occasion. You add their stories and photo after ordering.');
       f.querySelectorAll('.opt').forEach(o => o.classList.toggle('on', o.querySelector('input').checked));
       const p = linePrice(it, cartQty(editIndex != null ? +editIndex : -1) + it.qty);
       $('#tot').innerHTML = `
@@ -426,7 +462,7 @@
     const fin = C.finishes.find(f => f.id === it.finish) || C.finishes[0];
     const ad = C.addons.filter(a => it.addons?.[a.id]).map(a => `${it.addons[a.id]} × ${a.name}`);
     const mix = it.design === 'REF' ? ['Original design from your reference screenshot (sent on WhatsApp)'] : it.mix?.length ? [`Mix of ${[it.design, ...it.mix].join(' + ')}: ` + PARTS.map(p => `${p} ${it.parts[p] || it.design}`).join(', ')] : [];
-    return [it.who && `For: ${it.who}`, `${it.qty} card${+it.qty === 1 ? '' : 's'}`, sizeOf(it).name, QRN[it.qr], fin.name, ...mix, `${it.style} · ${it.lang}`, it.palette && palLabel(+it.palette), it.colours && `Colours: ${it.colours}`, ...ad, it.changes && `Do differently: ${it.changes}`, it.notes && `Notes: ${it.notes}`].filter(Boolean);
+    return [isInv(it) ? 'Invitation' : 'Gift', it.who && `For: ${it.who}`, `${it.qty} card${+it.qty === 1 ? '' : 's'}`, sizeOf(it).name, QRN[it.qr], fin.name, ...mix, `${it.style} · ${it.lang}`, it.palette && palLabel(+it.palette), it.colours && `Colours: ${it.colours}`, ...ad, it.changes && `Do differently: ${it.changes}`, it.notes && `Notes: ${it.notes}`].filter(Boolean);
   }
 
   function cartView() {
@@ -461,11 +497,11 @@
       <div class="field"><label>Your name</label><input type="text" name="name" required value="${esc(saved.name)}"></div>
       <div class="field"><label>Phone (WhatsApp)</label><input type="tel" name="phone" required value="${esc(saved.phone)}" placeholder="10-digit mobile"></div>
       <div class="field"><label>Email (optional)</label><input type="email" name="email" value="${esc(saved.email)}"></div>
-      <div class="field"><label>Occasion</label><select name="occasion">${['Wedding · groomsmen', 'Wedding · bridesmaids', 'Wedding · family', 'Birthday', 'Farewell / corporate', 'Other'].map(o => `<option>${o}</option>`).join('')}</select></div>
-      <div class="field"><label>Event date</label><input type="date" name="event" required></div>
-      <div class="field"><label>Date you need the gifts in hand</label><input type="date" name="needby" required><div id="lt"></div></div>
+      <div class="field"><label>Occasion</label><select name="occasion">${['Wedding', 'Engagement, sangeet or mehendi', 'Birthday', 'Anniversary', 'Housewarming', 'Baby shower or naming ceremony', 'Festival', 'Farewell or retirement', 'Award or thank-you', 'Business launch or opening', 'Just because', 'Other'].map(o => `<option>${o}</option>`).join('')}</select></div>
+      <div class="field"><label>Event date, or the day you will give them</label><input type="date" name="event" required></div>
+      <div class="field"><label>Date you need the cards in hand</label><input type="date" name="needby" required>${cart.some(isInv) ? '<div class="hint">For invites, leave enough time before the event to hand them out. Two to three weeks works well.</div>' : ''}<div id="lt"></div></div>
       <div class="field"><label>Delivery city / address</label><textarea name="address" required placeholder="Full address, or 'pickup'">${esc(saved.address)}</textarea></div>
-      <div class="field"><label>Wedding planner (optional)</label><input type="text" name="planner"></div>
+      <div class="field"><label>Event planner (optional)</label><input type="text" name="planner"></div>
       <div class="field"><label>GSTIN for invoice (optional)</label><input type="text" name="gstin"></div>
       <label class="check"><input type="checkbox" name="consent" required> Everyone on these cards would be comfortable with their photos and stories being printed and shared on a private link.</label>
       <label class="check"><input type="checkbox" name="terms" required> <span>I understand production starts once all content is received, 3 changes per card are free (₹100 after), the ${C.advancePct}% advance books the slot, and cards are packed carefully but breakage in transit is not replaced or refunded. <a href="#faq">Terms</a></span></label>
@@ -492,7 +528,7 @@
       if (!/^[6-9]\d{9}$/.test(ph)) { toast('Please enter a valid 10-digit mobile number'); co.phone.focus(); return; }
       fd.phone = ph;
       if (!String(fd.name || '').trim() || !String(fd.address || '').trim()) { toast('Please fill in your name and address'); return; }
-      if (fd.needby && fd.event && fd.needby > fd.event) { toast('The date you need the gifts should be on or before the event date'); co.needby.focus(); return; }
+      if (fd.needby && fd.event && fd.needby > fd.event) { toast('The date you need the cards should be on or before the event date'); co.needby.focus(); return; }
       sent = true;
       save('gs_cust', { name: fd.name, phone: fd.phone, email: fd.email, address: fd.address });
       const dt = new Date(), id = 'GS-' + dt.toISOString().slice(2, 10).replace(/-/g, '') + '-' + Math.random().toString(36).slice(2, 6).toUpperCase();
@@ -528,7 +564,7 @@
       <div class="stepbox"><h3>1 · Send the order on WhatsApp</h3><p class="muted">This sends us your full order. Nothing is booked until we receive it.</p><p class="mt"><a class="btn wa" href="${wa}" target="_blank" rel="noopener">Send order on WhatsApp</a></p></div>
       <div class="stepbox"><h3>2 · Pay the ${C.advancePct}% advance: ${rs(o.advance)}</h3>
         <div class="pay mt"><div id="qr"></div><div><p>Scan with any UPI app, or tap below on your phone.</p><p class="mt"><b>UPI ID:</b> ${esc(C.upiId)}<br><b>Amount:</b> ${rs(o.advance)}<br><b>Note:</b> ${esc(o.id)}</p><p class="mt"><a class="btn dark" href="${upi}">Pay with UPI app</a></p><p class="muted mt" style="font-size:13px">Send the payment screenshot on the same WhatsApp chat. Your slot is confirmed once we see it.</p></div></div></div>
-      <div class="stepbox"><h3>3 · Add your photos and stories</h3><p class="muted">One private page for this order, with a section for each card. Type the stories, add the photos and record any voice notes there. It saves as you go, and the same link is in your WhatsApp message. Your delivery time starts when everything is in.</p><p class="mt"><a class="btn" href="${o.ckey ? '#content-' + esc(o.id) + '.' + esc(o.ckey) : esc(C.contentFormUrl)}">Add photos and stories</a></p></div>
+      <div class="stepbox"><h3>3 · Add your photos and stories</h3><p class="muted">One private page for this order, with a section for each card. ${o.items.some(isInv) ? 'Add the event details and guest names for your invites. ' : ''}Type the stories, add the photos and record any voice notes there. It saves as you go, and the same link is in your WhatsApp message. Your delivery time starts when everything is in.</p><p class="mt"><a class="btn" href="${o.ckey ? '#content-' + esc(o.id) + '.' + esc(o.ckey) : esc(C.contentFormUrl)}">Add photos and stories</a></p></div>
     </section></div>`;
     try { const q = qrcode(0, 'M'); q.addData(upi); q.make(); $('#qr').innerHTML = q.createImgTag(5, 8, 'UPI QR'); } catch (e) { $('#qr').textContent = ''; }
   }
@@ -548,16 +584,17 @@
       <img src="media/how.webp" alt="How Glasstory works" class="howanim"><p><a class="btn ghost" href="#videos">Watch 30 sample QR videos</a></p>
       <div class="stepbox"><h3>The card</h3><p>A personalised A4 glass card with polished edges, on a solid plywood stand. A4 is the maximum size. Pick from over 200 designs, mix parts of two or three, or send a screenshot and we make an original design from it. Each card carries a title, a photo, up to six short boxes and one main story, in the style you choose.</p><p class="mt"><b>${tierText()}</b>. Order even a single card.</p></div>
       <div class="stepbox"><h3>Optional QR video</h3><p><b>QR Voice (+${rs(C.qr.voice)} per card)</b>: a photo slideshow with your recorded voice message.<br><b>QR Mission (+${rs(C.qr.mission)} per card)</b>: a scripted 30–45 second video with photos, clips and effects, behind a personal quiz, plus a private page where the whole group can watch every video. Every video is made in the same design as its card.<br><b>${esc(C.qrVoiceNote)}</b></p></div>
+      <div class="stepbox"><h3>Gift or invite</h3><p>Give a card as a gift for any occasion, or use it as an invitation to any event. Choose when you open a design. You can have both in one order. <a href="#invites">See invitation designs</a></p></div>
       <div class="stepbox"><h3>Content styles</h3><p>Roast &amp; Stories · Heartfelt · Memory Lane · Superlatives · Family &amp; Elders · or name the boxes yourself. Mix styles in one order if you like.</p></div>
-      <div class="stepbox"><h3>Timeline</h3><p>About ${C.leadDays.none} days for cards, ${C.leadDays.voice} with QR Voice, ${C.leadDays.mission} with QR Mission, counted from the day all photos and stories reach us. Order at least five weeks before your event.</p></div>
+      <div class="stepbox"><h3>Timeline</h3><p>About ${C.leadDays.none} days for cards, ${C.leadDays.voice} with QR Voice, ${C.leadDays.mission} with QR Mission, counted from the day all photos and stories reach us. Order at least five weeks before you need the cards in hand.</p></div>
       <p class="mt"><a class="btn" href="#designs">Choose a design</a></p></section></div>`;
   }
 
   function corporate() {
     app.innerHTML = `<div class="wrap"><section style="max-width:820px">
       <div class="kick">For teams &amp; companies</div><h2>Recognition your team will actually keep</h2>
-      <p class="muted">Farewells, work anniversaries, team awards, offsites and client thank-yous. Company logo and colours included, GST invoice on request, delivery across India.</p>
-      <div class="stepbox"><h3>Designs that suit work</h3><p>Breaking News (006), Superhero League (013), Achievement Unlocked (025), Award Night (031), Share Certificate (042), Trophy Cabinet (095), Letterpress (096).</p></div>
+      <p class="muted">Farewells, work anniversaries, team awards, offsites and client thank-yous. Invites for launches, openings and award nights too. Company logo and colours included, GST invoice on request, delivery across India.</p>
+      <div class="stepbox"><h3>Designs that suit work</h3><p>Breaking News (006), Superhero League (013), Achievement Unlocked (025), Award Night (031), Share Certificate (042), Trophy Cabinet (095), Letterpress (096), and Grand Opening (210) for invites.</p></div>
       <div class="stepbox"><h3>Set pricing</h3><p>${tierText()}${grpText()}. The price is set by the total cards in your order, across all designs, and applied automatically in the cart.</p></div>
       <p class="mt"><a class="btn" href="#designs">Browse designs</a> &nbsp; <a class="btn ghost" href="https://wa.me/${C.whatsapp}?text=${encodeURIComponent('Hi, I want a quote for team keepsakes.')}" target="_blank" rel="noopener">Ask for a quote</a></p>
     </section></div>`;
@@ -566,6 +603,8 @@
   function faq() {
     const Q = [
       ['What exactly do I get?', `A personalised A4 glass card with polished edges on a plywood stand for each person, in the design you choose. QR video and finishes are optional.`],
+      ['Is this only for weddings?', 'No. The cards work as gifts or as invitations, for any occasion: birthdays, anniversaries, housewarmings, baby showers, festivals, farewells, launches and more. Choose "A gift" or "An invitation" when you open a design.'],
+      ['What do you need for an invitation?', 'The event, hosts, date, time, venue and RSVP details once, plus the guest names. A photo is optional. Leave two to three weeks before the event to hand them out.'],
       ['How do I send the stories and photos?', 'After ordering you get one private page with a section for each card. Type the stories, add a clear solo photo and, for QR videos, more photos, clips and your voice recording. You can record the voice on the page itself. It saves as you go.'],
       ['Do you record the voice for the QR video?', C.qrVoiceNote + ' For QR Mission we send you a short script to read. A phone voice note is fine.'],
       ['Can I change the text after seeing the proof?', 'Yes. 3 changes per card are free at proof stage. Each further change is ₹100. Changes after printing need a reprint at the full card price.'],
@@ -876,13 +915,15 @@
   const CFL = [
     ['name', 'Name on the card', 'Exactly as it should be printed', 1, 1], ['nick', 'Nickname or funny title', 'e.g. The Human Alarm Clock', 0, 1],
     ['rel', 'How do you know them?', 'e.g. School friends since 2010', 0, 1], ['good', 'What are they known for?', 'Their best quality or a talent they brag about', 0],
-    ['habit', 'A funny habit or weakness', 'Always late, never replies, steals fries…', 0], ['role', 'Their role or duty', 'e.g. In charge of keeping the groom on time', 0],
+    ['habit', 'A funny habit or weakness', 'Always late, never replies, steals fries…', 0], ['role', 'Their role or duty', 'e.g. In charge of the playlist, or keeping everyone on time', 0],
     ['story', 'The main story', 'One real incident you both still laugh about, or a memory that matters. Rough points are fine; we write it properly.', 1],
     ['line', 'Closing line or message', 'The last thing you want them to read', 0], ['avoid', 'Anything we must avoid?', 'Names, topics or jokes that should not appear', 0]];
+  const IFL = [['name', 'Guest name on the invite', 'e.g. Sharma family. No name? Write "To all"', 1, 1], ['story', 'A personal line for this guest (optional)', 'e.g. You taught him to ride a bike. Come see him get married.', 0], ['avoid', 'Anything we must avoid?', 'Names, topics or jokes that should not appear', 0]];
+  const markEv = st => st.cards.forEach(c => { c.noEv = isInv(c) && !String(st.all.data.event || '').trim(); });
   const cMissing = c => { // what a card still needs; {now: must have, later: can follow}
     if (c.data.same) return { now: [], later: [] };
     const n = k => c.files.filter(f => f.kind === k).length, now = [], later = [];
-    if (!c.data.name) now.push('name'); if (!c.data.story) now.push('main story'); if (!n('solo')) now.push('1 clear solo photo');
+    if (isInv(c)) { if (c.noEv) now.push('event details'); if (!c.data.name) now.push('guest name'); } else { if (!c.data.name) now.push('name'); if (!c.data.story) now.push('main story'); if (!n('solo')) now.push('1 clear solo photo'); }
     if (c.qr !== 'none' && n('together') < 4) now.push(`${4 - n('together')} more photo${n('together') === 3 ? '' : 's'} together`);
     if (c.qr === 'voice' && !n('voice')) now.push('your voice note');
     if (c.qr === 'mission') { if (!c.data.quiz) now.push('quiz questions'); if (!n('voice')) later.push('your voice recording (after we send the script)'); if (n('clip') < 2) later.push('2 or more short video clips'); }
@@ -906,7 +947,8 @@
     if (!st.ok) return stop(st.err === 'net' ? 'Could not load your order. Check your internet and refresh.' : 'We could not find this order. Please use the link from your order page, or message us.');
     const dk = 'gs_c_' + id, draft = load(dk, {}); let busy = 0; const openSet = new Set();
     const get = n => n ? st.cards[n - 1] : st.all;
-    const absorb = r => { st = r; [st.all, ...st.cards].forEach(c => { if (draft[c.card]) c.data = { ...c.data, ...draft[c.card] }; }); }; absorb(st);
+    const absorb = r => { st = r; [st.all, ...st.cards].forEach(c => { if (draft[c.card]) c.data = { ...c.data, ...draft[c.card] }; }); markEv(st); }; absorb(st);
+    const anyInv = st.cards.some(isInv); if (anyInv) openSet.add(0);
     const first = st.cards.find(c => cMissing(c).now.length); openSet.add(first ? first.card : 1);
     const thumbs = {};
     const fileBox = (c, kind, title, hint, accept) => { const fs = c.files.filter(f => f.kind === kind), can = st.open || ((kind === 'voice' || kind === 'clip') && st.voiceOpen);
@@ -918,13 +960,18 @@
     const missTxt = c => { const m = cMissing(c); return m.now.length ? `Still needed: ${m.now.join(', ')}.` : m.later.length ? `Can follow later: ${m.later.join(', ')}.` : c.data.same ? `Same as card ${esc(c.data.same)}.` : 'Everything is in for this card.'; };
     const cardBody = c => c.data.same && st.open === false ? `<p class="muted">Same as card ${esc(c.data.same)}.</p>` : `
         ${c.card > 1 ? `<div class="field"><label>Is this an exact copy of another card?</label><select data-f="same" data-n="${c.card}" ${st.open ? '' : 'disabled'}><option value="">No, it has its own content</option>${st.cards.filter(x => x.card < c.card && !x.data.same).map(x => `<option value="${x.card}" ${String(c.data.same) === String(x.card) ? 'selected' : ''}>Yes, same as card ${x.card}${x.data.name || x.who ? ' · ' + esc(x.data.name || x.who) : ''}</option>`).join('')}</select></div>` : ''}
-        ${c.data.same ? '' : `${CFL.map(f => fld(c, f)).join('')}
-        ${fileBox(c, 'solo', 'Clear solo photo <em>needed</em>', 'Face visible, facing the camera, no filters or screenshots. This one gets printed.', 'image/*')}
+        ${c.data.same ? '' : `${(isInv(c) ? IFL : CFL).map(f => fld(c, f)).join('')}
+        ${isInv(c) ? fileBox(c, 'solo', 'Photo for this invite (optional)', 'Only if you want one printed on it, such as the couple or the birthday person.', 'image/*') : fileBox(c, 'solo', 'Clear solo photo <em>needed</em>', 'Face visible, facing the camera, no filters or screenshots. This one gets printed.', 'image/*')}
         ${c.qr === 'none' ? fileBox(c, 'together', 'Photos together (optional)', 'If you want one on the card.', 'image/*') : fileBox(c, 'together', 'Photos of you together <em>4 to 8</em>', 'For the QR video.', 'image/*')}
         ${c.qr === 'mission' ? fld(c, ['quiz', 'Quiz: 3 questions only they can answer', 'One per line, with the answer.\ne.g. Where did we first meet? · Football ground', 1]) : ''}
         ${c.qr === 'voice' ? fileBox(c, 'voice', 'Your voice note <em>needed</em>', '30 to 40 seconds in your own voice. Quiet room, fan off, phone about 15 cm from your mouth. Say their name at the start.', 'audio/*,.m4a,.mp3,.ogg,.opus,.wav,.aac') : ''}
         ${c.qr === 'mission' ? fileBox(c, 'voice', 'Your voice recording', 'We send you a short script first. Record it here afterwards, in your own voice.', 'audio/*,.m4a,.mp3,.ogg,.opus,.wav,.aac') + fileBox(c, 'clip', 'Short video clips', '2 to 4 clips of 3 to 10 seconds each, up to 20 MB per clip.', 'video/*') : ''}`}`;
     const summary = () => { const left = st.cards.filter(c => cMissing(c).now.length); return { left, done: st.cards.length - left.length }; };
+    const allPill = () => !anyInv ? '<span class="pill">Optional</span>' : String(st.all.data.event || '').trim() ? '<span class="pill pa">Complete</span>' : '<span class="pill pw">1 to add</span>';
+    const allBlock = () => `<details class="ccard" data-card="0" ${openSet.has(0) ? 'open' : ''}><summary><div><b>For all cards</b><br><span class="muted">${anyInv ? 'Event details for your invites' : 'Event line, logo, anything common'}${st.ref ? ' · your reference screenshot' : ''}</span></div><span class="cpill">${allPill()}</span></summary><div class="cbody">
+          ${fld(st.all, ['from', 'Who are the cards from?', 'e.g. Rohan, or Team Finance', 0, 1])}${fld(st.all, anyInv ? ['event', 'Event details for the invites', 'Event: Housewarming\nHosts: The Kulkarni family\nDate and time: 9 May 2027, 10 am\nVenue and map link:\nRSVP name and number:\nAnything else guests should know:', 1] : ['event', 'Event line or hashtag', 'e.g. Goa, 14 February · #RohanKiShaadi', 0, 1])}
+          ${fld(st.all, ['note', 'Note for all cards', 'Tone, language, family-friendly or not, colours…', 0])}
+          ${fileBox(st.all, 'logo', st.ref ? 'Reference screenshot, logo or your own photo' : 'Logo or your own photo', st.ref ? 'We make an original design inspired by it.' : 'If the same logo or photo goes on every card.', 'image/*')}</div></details>`;
     const draw = () => {
       const ae = document.activeElement, keep = ae && ae.dataset && ae.dataset.f ? [ae.id, ae.selectionStart, ae.selectionEnd] : null, sy = window.scrollY;
       const s = summary(), pct = Math.round(s.done / st.cards.length * 100);
@@ -934,14 +981,11 @@
           : st.submitted ? `<div class="okbox">Submitted on <b>${esc(st.submitted)}</b>. You can still edit until we start designing.</div>`
           : `<p class="muted">Fill in one section per card. It saves as you go, so you can stop and come back with the same link.</p>`}
         <div class="cbar mt"><i style="width:${pct}%"></i></div><p class="muted" id="cprog">${s.done} of ${st.cards.length} card${st.cards.length === 1 ? '' : 's'} ready</p>
-        ${st.cards.map(c => `<details class="ccard" data-card="${c.card}" ${openSet.has(c.card) ? 'open' : ''}><summary><div><b>Card ${c.card}${c.data.name || c.who ? ' · ' + esc(c.data.name || c.who) : ''}</b><br><span class="muted">${esc(c.design === 'REF' ? 'Your own reference' : 'Design ' + c.design)} · ${esc(QRN[c.qr].split(' (')[0])}</span></div><span class="cpill">${pillOf(c)}</span></summary>
+        ${anyInv ? allBlock() : ''}${st.cards.map(c => `<details class="ccard" data-card="${c.card}" ${openSet.has(c.card) ? 'open' : ''}><summary><div><b>Card ${c.card}${c.data.name || c.who ? ' · ' + esc(c.data.name || c.who) : ''}</b><br><span class="muted">${esc(c.design === 'REF' ? 'Your own reference' : 'Design ' + c.design)} · ${isInv(c) ? 'Invitation · ' : ''}${esc(QRN[c.qr].split(' (')[0])}</span></div><span class="cpill">${pillOf(c)}</span></summary>
           <div class="cbody">${cardBody(c)}<p class="cmiss">${missTxt(c)}</p></div></details>`).join('')}
-        <details class="ccard" data-card="0" ${openSet.has(0) ? 'open' : ''}><summary><div><b>For all cards</b><br><span class="muted">Event line, logo, anything common${st.ref ? ' · your reference screenshot' : ''}</span></div><span class="cpill"><span class="pill">Optional</span></span></summary><div class="cbody">
-          ${fld(st.all, ['from', 'Who are the cards from?', 'e.g. Rohan, or Team Finance', 0, 1])}${fld(st.all, ['event', 'Event line or hashtag', 'e.g. Goa, 14 February · #RohanKiShaadi', 0, 1])}
-          ${fld(st.all, ['note', 'Note for all cards', 'Tone, language, family-friendly or not, colours…', 0])}
-          ${fileBox(st.all, 'logo', st.ref ? 'Reference screenshot, logo or your own photo' : 'Logo or your own photo', st.ref ? 'We make an original design inspired by it.' : 'If the same logo or photo goes on every card.', 'image/*')}</div></details>
+        ${anyInv ? '' : allBlock()}
         ${st.open ? `<div class="stepbox mt" id="csub"><h3>${st.submitted ? 'Changed something? Submit again' : 'All done? Submit'}</h3><div id="cleft"></div>
-          <label class="check"><input type="checkbox" id="cok"> Everyone on these cards would be comfortable with these photos and stories being printed.</label>
+          <label class="check"><input type="checkbox" id="cok"> Everyone on these cards would be comfortable with these photos, names and stories being printed.</label>
           <button type="button" class="btn block mt" id="cgo">Submit to Glasstory</button><p class="muted mt" style="font-size:13px">Your delivery time is counted from the day everything needed is in and the advance is paid.</p></div>` : ''}
         <p class="mt"><a class="btn wa" href="${waHelp}" target="_blank" rel="noopener">Need help? WhatsApp us</a></p></section></div><div class="csave" id="csave" role="status"></div>`;
       leftBox();
@@ -950,7 +994,7 @@
       if (keep) { const f = document.getElementById(keep[0]); if (f) { f.focus({ preventScroll: true }); try { f.setSelectionRange(keep[1], keep[2]); } catch (e) {} } } window.scrollTo(0, sy);
     };
     const leftBox = () => { const b = $('#cleft'); if (!b) return; const s = summary(); b.innerHTML = s.left.length ? `<div class="warn">${s.left.slice(0, 6).map(c => `<b>Card ${c.card}</b>: ${esc(cMissing(c).now.join(', '))}`).join('<br>')}${s.left.length > 6 ? `<br>and ${s.left.length - 6} more cards` : ''}</div>` : '<p class="muted">Everything we need is in.</p>'; };
-    const refresh = n => { const c = get(n), d = app.querySelector(`.ccard[data-card="${n}"]`); if (n && d) { d.querySelector('.cpill').innerHTML = pillOf(c); d.querySelector('.cmiss').textContent = missTxt(c); } const s = summary(); $('#cprog').textContent = `${s.done} of ${st.cards.length} card${st.cards.length === 1 ? '' : 's'} ready`; app.querySelector('.cbar i').style.width = s.done / st.cards.length * 100 + '%'; leftBox(); };
+    const refresh = n => { if (!n && anyInv) { markEv(st); app.querySelector('.ccard[data-card="0"] .cpill').innerHTML = allPill(); st.cards.forEach(x => refresh(x.card)); } const c = get(n), d = app.querySelector(`.ccard[data-card="${n}"]`); if (n && d) { d.querySelector('.cpill').innerHTML = pillOf(c); d.querySelector('.cmiss').textContent = missTxt(c); } const s = summary(); $('#cprog').textContent = `${s.done} of ${st.cards.length} card${st.cards.length === 1 ? '' : 's'} ready`; app.querySelector('.cbar i').style.width = s.done / st.cards.length * 100 + '%'; leftBox(); };
     const say = (m, bad) => { const b = $('#csave'); if (b) { b.textContent = m; b.className = 'csave' + (m ? ' on' : '') + (bad ? ' bad' : ''); } };
     const timers = {}, saving = {};
     const push = async n => { clearTimeout(timers[n]); delete timers[n]; if (!draft[n]) return true; if (saving[n]) { await saving[n]; if (!draft[n]) return true; }
@@ -1003,19 +1047,19 @@
   };
   const waTo = (phone, msg) => `https://wa.me/91${String(phone).replace(/\D/g, '').slice(-10)}?text=${encodeURIComponent(msg)}`;
   async function acontent(id) {
-    let st = await adminLoad(id, 'Content'); if (!st) return;
-    const KN = { solo: 'Solo photo', together: 'Together', voice: 'Voice', clip: 'Clip', logo: 'Logo / reference' }, LB = { nick: 'Known as', rel: 'How they know each other', good: 'Known for', habit: 'Funny habit', role: 'Role / duty', story: 'Main story', line: 'Closing line', avoid: 'AVOID', quiz: 'Quiz', event: 'Event line', from: 'From', note: 'Note' };
+    let st = await adminLoad(id, 'Content'); if (!st) return; markEv(st);
+    const KN = { solo: 'Solo photo', together: 'Together', voice: 'Voice', clip: 'Clip', logo: 'Logo / reference' }, LB = { nick: 'Known as', rel: 'How they know each other', good: 'Known for', habit: 'Funny habit', role: 'Role / duty', story: 'Main story', line: 'Closing line', avoid: 'AVOID', quiz: 'Quiz', event: 'Event details', from: 'From', note: 'Note' };
     const files = c => c.files.length ? `<p class="aflinks">${c.files.map(f => `<a href="${esc(f.link)}" target="_blank" rel="noopener">${KN[f.kind]} · ${esc(f.name)}</a>`).join('')}</p>` : '<p class="muted">No files yet.</p>';
     const text = c => Object.entries(LB).filter(([k]) => c.data[k]).map(([k, l]) => `<li><b>${l}</b>: ${esc(c.data[k]).replace(/\n/g, '<br>')}</li>`).join('');
     const link = contentUrl(st.id, st.token), miss = st.cards.map(c => ({ c, m: cMissing(c) })), left = miss.filter(x => x.m.now.length), later = miss.filter(x => !x.m.now.length && x.m.later.length);
-    const ask = `Hi ${st.name}, to start your Glasstory order ${st.id} we need the photos and stories for each card. Everything goes on this one private page, and it saves as you go:\n${link}\n\nYour delivery time is counted from the day everything is in.`;
+    const ask = `Hi ${st.name}, to start your Glasstory order ${st.id} we need the ${st.cards.some(isInv) ? 'event details, guest names, photos and stories' : 'photos and stories for each card'}. Everything goes on this one private page, and it saves as you go:\n${link}\n\nYour delivery time is counted from the day everything is in.`;
     const remind = `Hi ${st.name}, your Glasstory order ${st.id} is almost ready to start. Still needed:\n${[...left.map(x => `• Card ${x.c.card}${x.c.data.name || x.c.who ? ' (' + (x.c.data.name || x.c.who) + ')' : ''}: ${x.m.now.join(', ')}`), ...later.map(x => `• Card ${x.c.card}${x.c.data.name ? ' (' + x.c.data.name + ')' : ''}: ${x.m.later.join(', ')}`)].slice(0, 25).join('\n')}\n\nAdd it here:\n${link}`;
     app.innerHTML = `<div class="wrap"><section style="max-width:900px"><p><a href="#admin">← Orders</a></p><h2>Content · ${esc(st.id)} · ${esc(st.name)}</h2>
       <div class="astats"><div><b>${st.cards.length - left.length}/${st.cards.length}</b>cards ready</div><div><b>${st.submitted ? 'Yes' : 'No'}</b>submitted${st.submitted ? ' ' + esc(st.submitted) : ''}</div><div><b>${[st.all, ...st.cards].reduce((a, c) => a + c.files.length, 0)}</b>files in</div><div><b>${esc(st.status)}</b>status</div></div>
       ${st.status === 'New' ? '<div class="warn mt">The advance is not marked as paid. Don\'t start designing yet.</div>' : ''}
       <div class="stepbox mt"><h3>Customer's upload link</h3><p style="word-break:break-all"><a href="${esc(link)}" target="_blank" rel="noopener">${esc(link)}</a></p><p class="mt btnrow"><a class="btn wa" href="${waTo(st.phone, ask)}" target="_blank" rel="noopener">Send link on WhatsApp</a>${left.length || later.length ? `<a class="btn wa" href="${waTo(st.phone, remind)}" target="_blank" rel="noopener">Remind what's missing</a>` : ''}${st.folder ? `<a class="btn ghost" href="${esc(st.folder)}" target="_blank" rel="noopener">Open Drive folder</a>` : ''}</p></div>
       ${text(st.all) || st.all.files.length ? `<div class="pcard"><div class="phead"><b>For all cards</b></div><ul class="olist">${text(st.all)}</ul>${files(st.all)}</div>` : ''}
-      ${miss.map(({ c, m }) => `<div class="pcard"><div class="phead"><b>Card ${c.card} · ${esc(c.data.name || c.who || 'No name yet')}</b><span class="muted">Design ${esc(c.design)} · ${esc(QRN[c.qr].split(' (')[0])}</span><span class="pill ${m.now.length ? 'pw' : 'pa'}">${m.now.length ? 'Incomplete' : m.later.length ? 'Can start' : 'Complete'}</span></div>
+      ${miss.map(({ c, m }) => `<div class="pcard"><div class="phead"><b>Card ${c.card} · ${esc(c.data.name || c.who || 'No name yet')}</b><span class="muted">${isInv(c) ? 'Invitation · ' : ''}Design ${esc(c.design)} · ${esc(QRN[c.qr].split(' (')[0])}</span><span class="pill ${m.now.length ? 'pw' : 'pa'}">${m.now.length ? 'Incomplete' : m.later.length ? 'Can start' : 'Complete'}</span></div>
         ${c.data.same ? `<p>Same as card ${esc(c.data.same)}.</p>` : `${m.now.length ? `<p class="warn">Missing: ${esc(m.now.join(', '))}</p>` : ''}${m.later.length ? `<p class="muted">To follow: ${esc(m.later.join(', '))}</p>` : ''}<ul class="olist">${text(c)}</ul>${files(c)}`}</div>`).join('')}
       <p class="muted mt" style="font-size:13px">Drive links open when you are signed in as ${esc(C.email)}.</p>
       ${['Delivered', 'Cancelled'].includes(st.status) ? '<p class="mt" style="text-align:right"><button class="linkbtn" id="cpur" style="color:#b3261e">Delete the customer\'s raw files</button></p>' : ''}</section></div>`;
@@ -1043,7 +1087,7 @@
       <p class="jn">Total glass to cut: <b>${qty + spare} pieces</b> (${qty} cards + ${spare} spare). Not toughened. Maximum size 300 × 210 mm, maximum thickness 5 mm. Glass cut on: ________</p>
       ${jnotes.length ? `<p class="jn"><b>Customer notes (check for a smaller size):</b><br>${jnotes.map(esc).join('<br>')}</p>` : ''}
       <h3>2 · Cards</h3><table class="jt jc"><tr><th>#</th><th>Name</th><th>Print file</th><th>Glass</th><th>QR</th><th>Cut</th><th>Print</th><th>QR test</th><th>Stand</th><th>Pack</th></tr>
-        ${st.cards.map(c => `<tr><td>${c.card}</td><td><b>${esc(nm(c) || '–')}</b></td><td class="jf">${esc(pf(c))}</td><td>${esc(FN((C.finishes.find(x => x.id === c.finish) || C.finishes[0]).id))}${c.finish === 'backpaint' && col(c) ? `<br><small>${esc(col(c))}</small>` : ''}</td><td>${c.qr === 'none' ? '–' : c.qr === 'voice' ? 'Voice' : 'Mission'}</td><td>☐</td><td>☐</td><td>${c.qr === 'none' ? '–' : '☐'}</td><td>☐</td><td>☐</td></tr>`).join('')}</table>
+        ${st.cards.map(c => `<tr><td>${c.card}</td><td><b>${esc(nm(c) || '–')}</b>${isInv(c) ? '<br><small>Invite</small>' : ''}</td><td class="jf">${esc(pf(c))}</td><td>${esc(FN((C.finishes.find(x => x.id === c.finish) || C.finishes[0]).id))}${c.finish === 'backpaint' && col(c) ? `<br><small>${esc(col(c))}</small>` : ''}</td><td>${c.qr === 'none' ? '–' : c.qr === 'voice' ? 'Voice' : 'Mission'}</td><td>☐</td><td>☐</td><td>${c.qr === 'none' ? '–' : '☐'}</td><td>☐</td><td>☐</td></tr>`).join('')}</table>
       <h3>3 · Check before packing</h3><ul class="jl"><li>☐ Every name and photo matches the approved proof</li><li>☐ No scratches, chips or sharp edges</li>${qr ? `<li>☐ All ${qr} QR codes scanned on a phone, and each opens the right video</li>` : ''}<li>☐ Glass cleaned, stand fits firmly</li><li>☐ Each card wrapped separately, corners protected, box marked FRAGILE · GLASS</li><li>☐ Photo taken of the packed box</li></ul>
       <h3>4 · Dispatch</h3><table class="jt"><tr><td><b>${esc(st.name)}</b> · ${esc(st.phone)}<br>${esc(cu.address || '')}</td><td>Balance <b>${rs(pr.balance)}</b><br>☐ Received</td><td>Sent by ____________<br>Tracking ____________</td></tr></table></div>`;
     $('#pr').onclick = () => { if (signed || confirm('The customer has not signed off yet. Print it only as a draft?')) window.print(); };
@@ -1141,6 +1185,8 @@
     else if (h === 'how') how();
     else if (h === 'videos') videos();
     else if (h === 'corporate') corporate();
+    else if (h === 'invites') invites();
+    else if (h === 'gifts') gifts();
     else if (h === 'faq') faq();
     else if (h === 'printed-glass') printed();
     else if (m('quote-') != null) quote(m('quote-'));
@@ -1159,7 +1205,7 @@
 
   $('#logo').textContent = C.brand;
   document.title = `GLASSTORY · Personalised Glass Keepsakes`;
-  $('#foot').innerHTML = `<b>${esc(C.brand)}</b> · ${esc(C.tagline)}<br><a href="#about">Our story</a> · <a href="#missions">QR Mission samples</a><br>${esc(C.address || C.city)}<br> <a href="https://wa.me/${C.whatsapp}">WhatsApp +91 ${esc(C.whatsapp.slice(2, 7))} ${esc(C.whatsapp.slice(7))}</a>${C.email ? ` · <a href="mailto:${esc(C.email)}">${esc(C.email)}</a>` : ''} · <a href="https://instagram.com/${esc(C.instagram)}" target="_blank" rel="noopener">Instagram @${esc(C.instagram)}</a>`;
+  $('#foot').innerHTML = `<b>${esc(C.brand)}</b> · ${esc(C.tagline)}<br><a href="#about">Our story</a> · <a href="#missions">QR Mission samples</a> · <a href="#printed-glass">Printed Glass</a> · <a href="#faq">FAQ &amp; terms</a><br>${esc(C.address || C.city)}<br> <a href="https://wa.me/${C.whatsapp}">WhatsApp +91 ${esc(C.whatsapp.slice(2, 7))} ${esc(C.whatsapp.slice(7))}</a>${C.email ? ` · <a href="mailto:${esc(C.email)}">${esc(C.email)}</a>` : ''} · <a href="https://instagram.com/${esc(C.instagram)}" target="_blank" rel="noopener">Instagram @${esc(C.instagram)}</a>`;
   setCart(cart);
   window.addEventListener('hashchange', route);
   route();
