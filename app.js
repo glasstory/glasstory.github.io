@@ -1108,7 +1108,7 @@
   }
 
   const MS = window.MISSIONS || [];
-  const mtile = x => `<a class="mtile" href="#m-${x.id}"><img loading="lazy" src="media/mv/${x.id}.jpg" alt="${esc(x.name)} sample"><span class="mplay">▶</span><div><b>${esc(x.name)}</b><small>For a ${esc(x.who.toLowerCase())}</small></div></a>`;
+  const mtile = x => `<a class="mtile" href="#m-${x.id}"><img loading="lazy" src="media/mv/${x.id}.jpg" alt="${esc(x.name)} sample"><span class="mplay">▶</span><div><b>${esc(x.name)}</b><small>For ${/^[aeiou]/i.test(x.who) ? 'an' : 'a'} ${esc(x.who.toLowerCase())}</small></div></a>`;
   function missions() {
     app.innerHTML = `<div class="wrap"><section>
       <div class="kick">QR Mission · samples</div>
